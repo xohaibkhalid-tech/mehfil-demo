@@ -3,355 +3,531 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003580">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mehfil">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Mehfil venue booking</title>
-<meta name="claude:search" content="A premium clickable demo of a venue booking app for Pakistan, like Booking.com for event spaces: wedding halls, marquees, party venues, meeting rooms, conference halls and corporate event spaces. Customers pick an occasion, city, date and guests, see live slots, build an all-in price, compare venues and book with a token or full payment. A second tab is the venue owner portal with a slot calendar, stats and a WhatsApp-style message box that updates availability.">
+<meta name="claude:search" content="A working venue booking app for Pakistan, in the style of a hotel booking site but for event spaces: wedding halls, marquees, party venues, meeting rooms and conference halls. Customers search by occasion, city, date and guests, filter and sort, open a venue page with packages and an availability calendar, book with their name and mobile, and manage their bookings. Venue owners get a portal with a slot calendar, bookings, inquiries, price editing, WhatsApp-style updates and a form to list a new venue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday product with an occasion's glow: premium, calm, gold on night
-   IDEA a gilded invitation card that opens into a live booking register
-   PICTURE every venue drawn as its own night or day scene; the results feed is the picture
-   COLOUR night plum #150a12 band, gold #d9a84e lead accent, white panels, mehndi green for free slots
-   TYPE Gloock display + Manrope text
-   LAYOUT laptop: dark hero with occasion rail + search pill, then cards left / booking sheet right; phone: stacked with sticky reserve bar */
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#0b1220);--panel:light-dark(#ffffff,#131c2e);--panel2:light-dark(#f5f7fa,#1a2438);--ink:light-dark(#1a1a1a,#eef2f8);--mute:light-dark(#595959,#a9b4c6);--line:light-dark(#e7e7e7,#26324a);--night:#003580;--blue:#006ce4;--gold:#febb02;--gold2:#ffc933;--goldink:light-dark(#8a6420,#e8c174);--green:light-dark(#17774f,#43c08a);--greenbg:light-dark(#e3f4ea,#13281d);--rose:light-dark(#a3123f,#e2577f);--rosebg:light-dark(#f8e6ea,#33151f);--sh:light-dark(0 1px 2px rgba(40,10,25,.06),0 0 0 transparent)}
+/* VOICE everyday product, booking-site clarity with a celebration's warmth
+   IDEA a booking site for event spaces: deep blue bar, yellow search frame, blue actions
+   PICTURE each venue drawn as its own scene; results grid and venue page carry them large
+   COLOUR navy #003580 bar, action blue #006ce4, yellow #febb02 frame, white panels, green free slots
+   TYPE Manrope 800 headings + Manrope text
+   LAYOUT laptop: hero search then 3-col results; venue page content left, sticky booking sheet right; phone: stacked, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#0b1220);--panel:light-dark(#ffffff,#131c2e);--panel2:light-dark(#f5f7fa,#1a2438);--ink:light-dark(#1a1a1a,#eef2f8);--mute:light-dark(#595959,#a9b4c6);--line:light-dark(#e3e3e3,#26324a);--night:#003580;--blue:#006ce4;--bluebg:light-dark(#eaf3ff,#12294d);--gold:#febb02;--green:light-dark(#008234,#3fc077);--greenbg:light-dark(#e7f6ec,#11281b);--rose:light-dark(#c4122f,#f0687e);--rosebg:light-dark(#fdecee,#33151f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer}
+a{color:var(--blue)}
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.hero{background:var(--night);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:28px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;display:none}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font:30px/1 Gloock,Georgia,serif;letter-spacing:-.01em}
-.logo svg{width:34px;height:34px}
-.logo small{font:600 11px Manrope,sans-serif;color:var(--gold2);letter-spacing:.02em;display:block;margin-top:3px}
-.tabs{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px}
-.tabs button{border:0;background:none;color:#fff;font:700 14px Manrope,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:42px;transition:.2s}
-.tabs button.on{background:#fff;color:var(--night)}
-h1{font:clamp(32px,4.6vw,54px)/1.04 Gloock,Georgia,serif;letter-spacing:-.02em;margin:26px 0 6px;font-weight:400;max-width:15em}
+.top{background:var(--night);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font:800 26px/1 Manrope,sans-serif;letter-spacing:-.03em;color:#fff;text-decoration:none}
+.logo svg{width:32px;height:32px}
+.logo small{font:700 11px Manrope,sans-serif;color:var(--gold);display:block;margin-top:3px;letter-spacing:0}
+.nav{display:flex;gap:4px}
+.nav a{color:#fff;text-decoration:none;font:700 14px Manrope,sans-serif;padding:9px 13px;border-radius:8px}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a.on{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.hero{background:var(--night);color:#fff;padding-bottom:28px;display:flow-root}
+h1{font:800 clamp(30px,4.4vw,50px)/1.06 Manrope,sans-serif;letter-spacing:-.035em;margin:10px 0 6px;max-width:16em}
 h1 em{font-style:normal;color:var(--gold)}
-.lede{color:#dbe6f8;margin:0 0 20px;max-width:40em}
-.cats{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin-bottom:14px;scrollbar-width:none}
+.lede{color:#dbe6f8;margin:0 0 18px;max-width:42em}
+.cats{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin-bottom:12px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
-.cat{scroll-snap-align:start;flex:0 0 auto;display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:16px;padding:12px 16px;cursor:pointer;font:700 15px Manrope,sans-serif;min-height:56px;transition:.2s}
-.cat svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cat span small{display:block;font:500 12px Manrope,sans-serif;color:#c3d3ee}
-.cat.on{background:rgba(255,255,255,.16);border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
-.cat:hover{border-color:rgba(255,255,255,.6)}
+.cat{scroll-snap-align:start;flex:0 0 auto;display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:10px 16px;font:700 15px Manrope,sans-serif;min-height:50px}
+.cat svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cat.on{background:rgba(255,255,255,.18);border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
 .search{display:grid;grid-template-columns:1.1fr 1.1fr .8fr 1.1fr auto;gap:4px;background:var(--gold);border-radius:12px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#1a1a1a}
-.f{display:grid;gap:2px;padding:8px 14px;background:#fff;border-radius:8px}
-
+.f{display:grid;gap:1px;padding:7px 12px;background:#fff;border-radius:8px}
 .f span{font:700 12px Manrope,sans-serif;color:#595959}
 .f select,.f input{font:700 16px Manrope,sans-serif;border:0;padding:2px 0;background:transparent;color:#1a1a1a;width:100%;outline:none}
-.go{border:0;border-radius:8px;background:var(--blue);color:#fff;font:800 16px Manrope,sans-serif;padding:0 26px;min-height:56px;cursor:pointer;display:flex;align-items:center;gap:8px;justify-content:center;transition:transform .15s}
-.go:active,.cta:active{transform:scale(.98)}
+.go{border:0;border-radius:8px;background:var(--blue);color:#fff;font:800 16px Manrope,sans-serif;padding:0 26px;min-height:54px;display:flex;align-items:center;gap:8px;justify-content:center}
 .go svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
-@media(max-width:860px){.search{grid-template-columns:1fr 1fr}.go{grid-column:1/-1}}
-.voice{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;color:#dbe6f8;font-size:14px}
-.mic{width:40px;height:40px;border-radius:50%;border:1px solid #fff;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:0 0 auto}
-.mic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
-.say{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:8px 13px;font:600 13px Manrope,sans-serif;cursor:pointer;min-height:38px}
-.say:hover{border-color:#fff}
-.demo{font-size:12px;color:#b9c9e6;margin-top:14px}
-main{padding-block:26px 110px}
-.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-h2{font:28px/1.1 Gloock,Georgia,serif;margin:0;font-weight:400;letter-spacing:-.01em}
-.head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+@media(max-width:860px){.search{grid-template-columns:1fr 1fr}.go{grid-column:1/-1}.nav{display:none}}
+.voice{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;color:#dbe6f8;font-size:14px}
+.mic{width:38px;height:38px;border-radius:50%;border:1px solid #fff;display:grid;place-items:center}
+.mic svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.say{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:8px 13px;font:600 13px Manrope,sans-serif;min-height:38px}
+.band{background:var(--night);color:#fff;padding-bottom:24px;display:flow-root}
+.band h1{font-size:clamp(28px,3.6vw,40px);margin-top:6px}
+main{padding-block:22px 120px}
+h2{font:800 24px/1.15 Manrope,sans-serif;letter-spacing:-.025em;margin:0}
+h3{margin:0}
 .sub{color:var(--mute);font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 13px;font:700 13px Manrope,sans-serif;min-height:36px}
+.chip.on{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+.sel{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;font:700 14px Manrope,sans-serif;min-height:38px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}}
-.v{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;display:flex;flex-direction:column}
-.v:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(40,10,25,.10)}
-.v.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
-.art{position:relative;aspect-ratio:2/1;background:#1c0f17}
-.art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:box-shadow .2s,transform .2s}
+.v:hover{box-shadow:0 10px 26px rgba(0,30,80,.12);transform:translateY(-2px)}
+.art{position:relative;aspect-ratio:2/1;background:#0b1d3a}
+.art>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
-.badge{background:rgba(20,8,15,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font:700 11px Manrope,sans-serif;padding:5px 9px;border-radius:999px;display:flex;gap:5px;align-items:center}
-.badge b{background:var(--night);color:#fff;border-radius:6px 6px 6px 0;padding:1px 5px;font-weight:800}
-.heart{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(20,8,15,.55);display:grid;place-items:center;cursor:pointer}
+.badge{background:rgba(0,20,50,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font:700 11.5px Manrope,sans-serif;padding:4px 9px;border-radius:999px;display:flex;gap:5px;align-items:center}
+.score{background:var(--night);color:#fff;border-radius:7px 7px 7px 0;padding:2px 6px;font:800 13px Manrope,sans-serif}
+.heart{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,20,50,.55);display:grid;place-items:center}
 .heart svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
-.heart.on svg{fill:var(--gold2);stroke:var(--gold2)}
-.vb{padding:14px 16px 16px;display:grid;gap:6px}
-.vb h3{margin:0;font:800 17px/1.25 Manrope,sans-serif}
+.heart.on svg{fill:#ff4d6d;stroke:#ff4d6d}
+.vb{padding:12px 14px 14px;display:grid;gap:5px;flex:1}
+.vb h3{font:800 17px/1.25 Manrope,sans-serif;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .meta{color:var(--mute);font-size:13.5px}
-.price{font:800 15px Manrope,sans-serif}
+.price{font:800 16px Manrope,sans-serif}
 .price small{font:500 13px Manrope,sans-serif;color:var(--mute)}
-.slots{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.slot{font:700 12.5px Manrope,sans-serif;border-radius:10px;padding:7px 10px;border:1px solid transparent;white-space:nowrap;min-height:34px}
-.slot.free{background:var(--greenbg);color:var(--green);cursor:pointer}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.slot{font:700 12.5px Manrope,sans-serif;border-radius:8px;padding:6px 10px;border:1px solid transparent;white-space:nowrap;min-height:34px;background:none}
+.slot.free{background:var(--greenbg);color:var(--green)}
 .slot.free:hover{border-color:var(--green)}
-.slot.free.pick{background:var(--green);color:#fff}
-.slot.taken{background:var(--rosebg);color:var(--rose);opacity:.8;text-decoration:line-through}
+.slot.pick{background:var(--green);color:#fff}
+.slot.taken{background:var(--rosebg);color:var(--rose);text-decoration:line-through;opacity:.85}
+.slot.alt{background:var(--bluebg);color:var(--blue)}
 .warn{color:var(--rose);font-size:13px;font-weight:700}
-.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:sticky;top:14px}
-.sheet .art{aspect-ratio:2.6/1}
-.sb{padding:18px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0}
-.seg button{border:0;background:none;color:var(--ink);border-radius:10px;padding:8px 4px;cursor:pointer;font:700 13px Manrope,sans-serif;min-height:48px;line-height:1.2}
-.seg button small{display:block;font:600 11.5px Manrope,sans-serif;color:var(--mute)}
-.seg button.on{background:var(--panel);box-shadow:0 1px 4px rgba(0,20,60,.12);outline:2px solid var(--blue)}
-.lbl{font:800 12px Manrope,sans-serif;color:var(--mute);margin-top:4px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.banner{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/1;background:#0b1d3a;margin-bottom:16px}
+@media(max-width:700px){.banner{aspect-ratio:16/9}}
+.banner>svg{position:absolute;inset:0;width:100%;height:100%}
+.bact{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+.bact button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#1a1a1a;font:800 13px Manrope,sans-serif;padding:8px 13px;min-height:38px}
+.back{color:#fff;text-decoration:none;font:700 14px Manrope,sans-serif;display:inline-flex;gap:6px;align-items:center;margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.fact{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:17px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:6px 16px}
+.ticks li{display:flex;gap:8px;font-size:14.5px}
+.ticks li:before{content:"✓";color:var(--green);font-weight:800}
+.pkgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.pkgs{grid-template-columns:minmax(0,1fr)}}
+.pkg{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);text-align:left;color:var(--ink)}
+.pkg.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:var(--bluebg)}
+.pkg b{display:block;font-size:16px}
+.pkg ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--mute)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:14px}
+@media(max-width:900px){.sheet{position:static}}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.fld{display:grid;gap:3px;font:700 12px Manrope,sans-serif;color:var(--mute)}
+.fld.w{grid-column:1/-1}
+.inp{font:600 16px Manrope,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--panel);color:var(--ink);width:100%}
+.inp:focus{outline:2px solid var(--blue);outline-offset:-1px}
+textarea.inp{min-height:84px;resize:vertical}
+.lbl{font:800 12.5px Manrope,sans-serif;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
 .row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
-.tot{display:flex;justify-content:space-between;align-items:end;margin:14px 0 4px;gap:10px}
-.tot b{font:34px/1 Gloock,Georgia,serif;font-weight:400;white-space:nowrap}
-.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:14px;font:800 16px Manrope,sans-serif;cursor:pointer;background:var(--blue);color:#fff;min-height:56px;margin-top:12px;box-shadow:0 6px 16px rgba(0,108,228,.25);transition:transform .15s}
-.cta:disabled{opacity:.35;cursor:default;box-shadow:none}
-.ghost{background:none;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.trust{display:grid;gap:8px;margin-top:14px;font-size:13px;color:var(--mute)}
-.trust div{display:flex;gap:8px;align-items:flex-start}
-.trust svg{width:16px;height:16px;flex:0 0 16px;stroke:var(--green);fill:none;stroke-width:2.2;margin-top:2px}
-.ticket{background:var(--night);color:#fff;border-radius:18px;padding:18px;position:relative;margin-top:8px}
-.ticket:before,.ticket:after{content:"";position:absolute;top:62%;width:22px;height:22px;border-radius:50%;background:var(--panel)}
-.ticket:before{left:-11px}.ticket:after{right:-11px}
-.ticket .cut{border-top:2px dashed rgba(255,255,255,.2);margin:14px 0}
+.tot{display:flex;justify-content:space-between;align-items:end;margin:12px 0 2px;gap:10px}
+.tot b{font:800 30px/1 Manrope,sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;padding:13px;font:800 16px Manrope,sans-serif;background:var(--blue);color:#fff;min-height:52px;margin-top:12px}
+.cta:disabled{opacity:.35;cursor:default}
+.cta.ghost{background:none;color:var(--blue);border:1px solid var(--blue)}
+.cta.sm{width:auto;min-height:42px;padding:8px 16px;font-size:14px;margin:0}
+.trust{display:grid;gap:7px;margin-top:12px;font-size:13px;color:var(--mute)}
+.trust div:before{content:"✓ ";color:var(--green);font-weight:800}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm label{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;font:700 14px Manrope,sans-serif;cursor:pointer}
+.pm input{accent-color:var(--blue);width:18px;height:18px}
+.err{color:var(--rose);font-size:13px;font-weight:700;margin-top:6px}
+.ticket{background:var(--night);color:#fff;border-radius:14px;padding:16px;position:relative}
+.ticket:before,.ticket:after{content:"";position:absolute;top:58%;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.sheet .ticket:before,.sheet .ticket:after{background:var(--panel)}
+.ticket:before{left:-10px}.ticket:after{right:-10px}
+.ticket .cut{border-top:2px dashed rgba(255,255,255,.25);margin:12px 0}
 .ticket b{color:var(--gold)}
-.ticket h3{font:24px/1.1 Gloock,Georgia,serif;font-weight:400;margin:4px 0}
-.cmp{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:800}
-td{font-variant-numeric:tabular-nums}
-td.best{color:var(--green);font-weight:800}
-.mbar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));display:none;align-items:center;justify-content:space-between;gap:12px;z-index:5;box-shadow:0 -8px 24px rgba(40,10,25,.10)}
-.mbar b{font:24px/1 Gloock,Georgia,serif;font-weight:400}
-.mbar .cta{width:auto;margin:0;padding:0 22px;min-height:48px}
-@media(max-width:900px){.mbar.show{display:flex}.sheet{position:static}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-.stat b{display:block;font:34px/1.05 Gloock,Georgia,serif;font-weight:400}
-.vsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
-.mnav{display:flex;gap:6px}
-.mnav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 18px Manrope,sans-serif;cursor:pointer}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.ticket h3{font:800 20px/1.2 Manrope,sans-serif;margin:3px 0}
+.ticket.x{background:#5b6270}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
 .dow{font:800 11px Manrope,sans-serif;color:var(--mute);text-align:center}
-.day{border:1px solid var(--line);border-radius:12px;padding:5px;min-height:70px;font-size:12px;background:var(--panel2)}
-.day>b{display:block;font-size:13px;margin-bottom:2px}
-.day i{display:block;font:800 10.5px Manrope,sans-serif;font-style:normal;border-radius:6px;padding:2px 4px;margin-top:3px;cursor:pointer;text-align:center}
+.day{border:1px solid var(--line);border-radius:10px;padding:4px;min-height:58px;font-size:12px;background:var(--panel2);text-align:left;color:var(--ink)}
+.day>b{display:block;font-size:13px}
+.day.past{opacity:.4}
+.day.cur{outline:2px solid var(--blue)}
+.day i{display:block;font:800 10px Manrope,sans-serif;font-style:normal;border-radius:5px;padding:1px 3px;margin-top:2px;text-align:center}
 .day i.f{background:var(--greenbg);color:var(--green)}
 .day i.t{background:var(--night);color:#fff}
 .day i.a{background:var(--gold);color:#1a1a1a}
-.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);flex-wrap:wrap;margin-top:6px}
+.dots{display:flex;gap:3px;margin-top:6px}
+.dots i{width:8px;height:8px;border-radius:50%;margin:0;padding:0}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mnav{display:flex;gap:6px}
+.mnav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 18px Manrope,sans-serif}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--mute);flex-wrap:wrap;margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.wa{background:light-dark(#efe7dc,#141d17);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
-.wah{background:#0f5c4a;color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:800}
-.wah span{width:34px;height:34px;border-radius:50%;background:var(--night);display:grid;place-items:center;color:#fff;font:20px Gloock,serif}
-.wah small{display:block;font:500 12px Manrope,sans-serif;opacity:.8}
-.chat{padding:12px;max-height:340px;overflow-y:auto}
-.bub{background:var(--panel);border-radius:4px 12px 12px 12px;padding:8px 11px;margin:6px 0;font-size:14px;max-width:88%;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.stat b{display:block;font:800 28px/1.1 Manrope,sans-serif;letter-spacing:-.03em}
+.ogrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.ogrid{grid-template-columns:minmax(0,1fr)}}
+.wa{background:light-dark(#efe7dc,#141d17);border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+.wah{background:#0f5c4a;color:#fff;padding:11px 14px;display:flex;gap:10px;align-items:center;font-weight:800}
+.wah span{width:32px;height:32px;border-radius:50%;background:var(--night);display:grid;place-items:center;color:#fff;font-weight:800}
+.wah small{display:block;font:500 12px Manrope,sans-serif;opacity:.85}
+.chat{padding:10px;max-height:300px;overflow-y:auto}
+.bub{background:var(--panel);border-radius:4px 12px 12px 12px;padding:8px 11px;margin:6px 0;font-size:14px;max-width:88%}
 .bub.me{margin-left:auto;background:light-dark(#d9f7c8,#1f4a2c);border-radius:12px 4px 12px 12px}
 .waf{display:flex;gap:8px;padding:10px;background:light-dark(#e6ddd1,#10170f)}
-.waf input{flex:1;font:16px Manrope,sans-serif;border:0;border-radius:999px;padding:11px 15px;background:var(--panel);color:var(--ink)}
-.waf button{border:0;border-radius:50%;width:46px;height:46px;background:#0f5c4a;display:grid;place-items:center;cursor:pointer}
+.waf input{flex:1;font:16px Manrope,sans-serif;border:0;border-radius:999px;padding:10px 14px;background:var(--panel);color:var(--ink)}
+.waf button{border:0;border-radius:50%;width:44px;height:44px;background:#0f5c4a;display:grid;place-items:center}
 .waf svg{width:20px;height:20px;fill:#fff}
-.empty{background:var(--panel);border:1px dashed var(--line);border-radius:20px;padding:30px;text-align:center;color:var(--mute)}
-@media(max-width:600px){.day{min-height:58px;padding:3px}.day i{font-size:9px;padding:1px 2px}.cat{padding:10px 13px}}
-h1,h2,.tot b,.stat b,.mbar b,.ticket h3,.logo{font-family:Manrope,system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.025em}
-.wah span{font-family:Manrope,sans-serif;font-weight:800}
+.item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.item:last-child{border-bottom:0}
+.item .r{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font:800 11px Manrope,sans-serif;border-radius:6px;padding:2px 7px;background:var(--greenbg);color:var(--green)}
+.tag.x{background:var(--rosebg);color:var(--rose)}
+.tag.n{background:var(--bluebg);color:var(--blue)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td{font-variant-numeric:tabular-nums}
+td.best{color:var(--green);font-weight:800}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks label{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:700 13px Manrope,sans-serif;display:flex;gap:6px;align-items:center;background:var(--panel)}
+.styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.styles button{border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;aspect-ratio:2/1;position:relative;background:#0b1d3a}
+.styles button svg{position:absolute;inset:0;width:100%;height:100%}
+.styles button.on{border-color:var(--blue)}
+.bnav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+.bnav a{display:grid;justify-items:center;gap:2px;padding:8px 2px;font:700 11px Manrope,sans-serif;color:var(--mute);text-decoration:none}
+.bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bnav a.on{color:var(--blue)}
+@media(max-width:860px){.bnav{display:grid}}
+.mbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);padding:9px max(5vw,16px);display:none;align-items:center;justify-content:space-between;gap:12px;z-index:5;box-shadow:0 -8px 20px rgba(0,30,80,.08)}
+.mbar b{font:800 20px Manrope,sans-serif}
+@media(max-width:900px){.mbar.show{display:flex}}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1a1a1a;color:#fff;border-radius:10px;padding:11px 16px;font:700 14px Manrope,sans-serif;z-index:9;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.note{font-size:12.5px;color:var(--mute);margin-top:22px;text-align:center}
+@media(max-width:600px){.day{min-height:50px;padding:3px}.day i{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="hero pad">
-  <div class="wrap">
-    <div class="bar">
-      <div class="logo"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="none" stroke="#febb02" stroke-width="1.5"/><path d="M10 27 Q20 6 30 27" fill="none" stroke="#ffffff" stroke-width="2.2"/><circle cx="20" cy="13" r="2.4" fill="#f1cf86"/><path d="M8 27h24" stroke="#febb02" stroke-width="2"/></svg><div>Mehfil<small>Every gathering, booked</small></div></div>
-      <div class="tabs"><button id="tabC" class="on" onclick="view('c')">Book a venue</button><button id="tabO" onclick="view('o')">Venue owner</button></div>
-    </div>
-    <div id="heroC">
-      <h1>Shaadi se meeting tak, <em>har mehfil</em> ek tap mein book.</h1>
-      <p class="lede">Live availability, all-in prices and a date guarantee for halls, marquees, party spaces, meeting rooms and conference halls.</p>
-      <div class="cats" id="cats"></div>
-      <form class="search" onsubmit="event.preventDefault();pickFirst();render();document.getElementById('res').scrollIntoView({behavior:'smooth'})">
-        <label class="f"><span>City</span><select id="city"><option>Gujranwala</option><option>Sialkot</option><option>Gujrat</option></select></label>
-        <label class="f"><span>Date</span><input type="date" id="date"></label>
-        <label class="f"><span>Guests</span><input type="number" id="guests" min="1" max="2000"></label>
-        <label class="f"><span>Occasion</span><select id="occ"></select></label>
-        <button class="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
-      </form>
-      <div class="voice"><span class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>Bol kar dhoondein:
-        <button class="say" onclick="say('shaadi','Gujranwala','2027-03-15',400,'Barat')">“15 March barat, 400 mehmaan”</button>
-        <button class="say" onclick="say('meeting','Gujranwala','2027-03-15',8,'Client meeting')">“Monday 8 logon ki meeting”</button>
-        <button class="say" onclick="say('conf','Gujranwala','2027-03-16',60,'Training')">“60 logon ki training, 16 March”</button>
-      </div>
-    </div>
-    <div id="heroO" hidden>
-      <h1>Your venue, <em>live</em>. Every slot, every booking.</h1>
-      <p class="lede">Bookings from the app land here instantly. Update by tapping a slot or sending one WhatsApp message.</p>
-      <div class="cats" id="vsw"></div>
-    </div>
-    <p class="demo">Demo build. Venues, prices and bookings are sample data.</p>
+<header class="top pad">
+  <div class="wrap bar">
+    <a class="logo" href="#explore"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="none" stroke="#febb02" stroke-width="1.6"/><path d="M10 27 Q20 6 30 27" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="20" cy="13" r="2.6" fill="#febb02"/><path d="M8 27h24" stroke="#febb02" stroke-width="2.2"/></svg><span>Mehfil<small>Every gathering, booked</small></span></a>
+    <nav class="nav" id="nav"></nav>
   </div>
 </header>
 
-<main class="pad">
-  <section id="C" class="wrap">
-    <div class="grid" id="res">
-      <div>
-        <div class="head"><div><h2 id="rt"></h2><div class="sub" id="rs"></div></div></div>
-        <div class="cards" id="list"></div>
-      </div>
-      <aside class="sheet" id="book"></aside>
+<div id="vExplore">
+  <section class="hero pad">
+    <div class="wrap">
+      <h1>Shaadi se meeting tak, <em>har mehfil</em> ek tap mein book.</h1>
+      <p class="lede">Live availability, all-in prices and a date guarantee for halls, marquees, party spaces, meeting rooms and conference halls.</p>
+      <div class="cats" id="cats"></div>
+      <form class="search" id="sform">
+        <label class="f"><span>City</span><select id="city"></select></label>
+        <label class="f"><span>Date</span><input type="date" id="date"></label>
+        <label class="f"><span>Guests</span><input type="number" id="guests" min="1" max="3000" inputmode="numeric"></label>
+        <label class="f"><span>Occasion</span><select id="occ"></select></label>
+        <button class="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
+      </form>
+      <div class="voice" id="voice"></div>
     </div>
-    <div class="cmp" id="cmpBox" hidden></div>
   </section>
+  <main class="pad"><div class="wrap">
+    <div class="toolbar"><div><h2 id="rt"></h2><div class="sub" id="rs"></div></div>
+      <div class="chips"><span class="chips" id="flt"></span><select class="sel" id="sort" aria-label="Sort"><option value="best">Best match</option><option value="price">Lowest total</option><option value="rating">Top rated</option><option value="cap">Largest</option></select></div></div>
+    <div class="cards" id="list"></div>
+    <p class="note">Demo build: sample venues, prices and ratings. Your bookings and listed venues are saved on this device.</p>
+  </div></main>
+</div>
 
-  <section id="O" class="wrap" hidden>
+<div id="vVenue" hidden>
+  <section class="band pad"><div class="wrap"><a class="back" href="#explore">‹ Back to results</a><h1 id="vTitle"></h1><div id="vMeta" style="color:#dbe6f8"></div></div></section>
+  <main class="pad"><div class="wrap" id="vBody"></div></main>
+</div>
+
+<div id="vSaved" hidden>
+  <section class="band pad"><div class="wrap"><h1>Saved venues</h1><div style="color:#dbe6f8">Shortlist venues with the heart, then compare them side by side.</div></div></section>
+  <main class="pad"><div class="wrap" id="savedBody"></div></main>
+</div>
+
+<div id="vBookings" hidden>
+  <section class="band pad"><div class="wrap"><h1>My bookings</h1><div style="color:#dbe6f8">Every date you locked, with the reference to show at the venue.</div></div></section>
+  <main class="pad"><div class="wrap" id="bkBody"></div></main>
+</div>
+
+<div id="vOwner" hidden>
+  <section class="band pad"><div class="wrap"><h1>Venue owner portal</h1>
+    <div class="chips" style="margin-top:6px"><select class="sel" id="ownSel" aria-label="Venue"></select><a class="cta sm" href="#list-venue" style="text-decoration:none;background:var(--gold);color:#1a1a1a">+ List a new venue</a></div></div></section>
+  <main class="pad"><div class="wrap">
     <div class="stats" id="stats"></div>
-    <div class="grid">
-      <div class="panel">
-        <div class="head" style="margin:0"><h2 id="calT"></h2><div class="mnav"><button onclick="mv(-1)" aria-label="Previous month">‹</button><button onclick="mv(1)" aria-label="Next month">›</button></div></div>
-        <div class="legend"><span><i style="background:var(--greenbg);border:1px solid var(--green)"></i>Free</span><span><i style="background:var(--night)"></i>Booked</span><span><i style="background:var(--gold)"></i>Booked via app</span><span>Tap a slot to switch it</span></div>
-        <div class="cal" id="cal"></div>
+    <div class="ogrid">
+      <div>
+        <div class="card"><div class="mhead"><h2 id="calT"></h2><div class="mnav"><button id="omPrev" aria-label="Previous month">‹</button><button id="omNext" aria-label="Next month">›</button></div></div>
+          <div class="legend"><span><i style="background:var(--greenbg);border:1px solid var(--green)"></i>Free</span><span><i style="background:var(--night)"></i>Booked</span><span><i style="background:var(--gold)"></i>Booked via Mehfil</span><span>Tap a slot to switch it</span></div>
+          <div class="cal" id="ocal"></div></div>
+        <div class="card"><h2>Bookings</h2><div id="obk"></div></div>
+        <div class="card"><h2>Inquiries</h2><div id="oinq"></div></div>
       </div>
-      <div style="display:grid;gap:16px">
-        <div class="wa">
-          <div class="wah"><span>M</span><div>Mehfil Assistant<small>Update availability by message</small></div></div>
-          <div class="chat" id="chat"></div>
-          <form class="waf" onsubmit="event.preventDefault();waSend()"><input id="wi" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
-        </div>
-        <div class="panel"><h2 style="font-size:22px">Bookings from the app</h2><div id="obook"></div></div>
+      <div>
+        <div class="wa"><div class="wah"><span>M</span><div>Mehfil Assistant<small>Update availability by message</small></div></div><div class="chat" id="chat"></div>
+          <form class="waf" id="waf"><input id="wi" autocomplete="off" aria-label="Message"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form></div>
+        <div class="card"><h2>Prices &amp; capacity</h2><form id="pform"></form></div>
+        <button class="cta ghost" id="reset">Reset demo data on this device</button>
       </div>
     </div>
-  </section>
-</main>
+  </div></main>
+</div>
 
-<div class="mbar" id="mbar"><div><div class="sub" id="mbn"></div><b id="mbt"></b></div><button class="cta" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">Reserve</button></div>
+<div id="vList" hidden>
+  <section class="band pad"><div class="wrap"><a class="back" href="#owner">‹ Owner portal</a><h1>List your venue</h1><div style="color:#dbe6f8">Two minutes. Customers can book it as soon as you save.</div></div></section>
+  <main class="pad"><div class="wrap" style="max-width:820px"><form class="card" id="lform"></form></div></main>
+</div>
+
+<nav class="bnav" id="bnav"></nav>
+<div class="mbar" id="mbar"><div><div class="sub" id="mbn"></div><b id="mbt"></b></div><button class="cta sm" id="mbgo">Reserve</button></div>
+<div class="toast" id="toast" hidden></div>
 
 <script>
 {
-const IC={rings:'<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M12 4l2 3h-4z"/>',balloon:'<ellipse cx="12" cy="9" rx="5.5" ry="6.5"/><path d="M12 15.5l-1 2h2zM12 17.5c0 2-2 2.5-1 4.5"/>',brief:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',mic:'<rect x="4" y="4" width="16" height="10" rx="1.5"/><path d="M12 14v6M8 20h8M7 10l3-2 3 2 4-3"/>',tower:'<path d="M5 21V6l7-3 7 3v15M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>'};
-const CATS=[{k:'shaadi',n:'Shaadi',d:'Halls, marquees, lawns',g:400,sub:['Barat','Walima','Mehndi','Nikah'],ic:'rings'},{k:'party',n:'Party',d:'Birthday, aqeeqa, dinner',g:80,sub:['Birthday','Aqeeqa','Family dinner'],ic:'balloon'},{k:'meeting',n:'Meeting room',d:'By the hour',g:8,sub:['Client meeting','Team meeting','Interview'],ic:'brief'},{k:'conf',n:'Conference',d:'Seminars, training',g:60,sub:['Training','Seminar','Workshop'],ic:'mic'},{k:'corp',n:'Corporate event',d:'Dinners, launches',g:150,sub:['Annual dinner','Product launch','Award night'],ic:'tower'}];
-const V=[
-{id:1,name:'Royal Palace Marquee',city:'Gujranwala',area:'GT Road',type:'Marquee',cap:800,min:150,cats:['shaadi','corp','party'],slot:'meal',ph:[1800,2400,3200],rent:60000,feat:['AC','Parking 200','Bridal room'],art:'marquee',c:['#4a1036','#f1cf86'],rate:4.8,rv:212},
-{id:2,name:'Shalimar Banquet Hall',city:'Gujranwala',area:'Satellite Town',type:'Banquet hall',cap:500,min:100,cats:['shaadi','party','corp'],slot:'meal',ph:[1500,2000,2700],rent:40000,feat:['AC','Parking 120'],art:'banquet',c:['#0f3b4a','#f1cf86'],rate:4.6,rv:148},
-{id:3,name:'Gulshan Lawn & Farmhouse',city:'Gujranwala',area:'Wapda Town',type:'Lawn',cap:1000,min:200,cats:['shaadi','corp'],slot:'meal',ph:[1400,1900,2600],rent:50000,feat:['Open air','Parking 300'],art:'lawn',c:['#6b2a5a','#ffb35c'],rate:4.5,rv:96},
-{id:4,name:'Pearl Grand Ballroom',city:'Gujranwala',area:'Civil Lines',type:'Hotel ballroom',cap:350,min:40,cats:['shaadi','corp','conf','party'],slot:'meal',ph:[2800,3500,4500],rent:80000,feat:['AC','Valet','Projector'],art:'ballroom',c:['#2a1a3e','#e9c46a'],rate:4.9,rv:301},
-{id:5,name:'TechHub Meeting Room A',city:'Gujranwala',area:'Model Town',type:'Meeting room',cap:10,min:1,cats:['meeting'],slot:'hour',hr:2500,feat:['75" screen','Fibre WiFi','Whiteboard'],art:'meeting',c:['#dfe8ee','#1d7a8c'],rate:4.7,rv:64},
-{id:6,name:'Business Centre Boardroom',city:'Gujranwala',area:'Civil Lines',type:'Boardroom',cap:20,min:1,cats:['meeting','conf'],slot:'hour',hr:4500,feat:['Video calls','Tea service','Parking'],art:'boardroom',c:['#1e2a38','#d9a84e'],rate:4.8,rv:41},
-{id:7,name:'Chamber Seminar Hall',city:'Gujranwala',area:'GT Road',type:'Seminar hall',cap:150,min:20,cats:['conf','corp'],slot:'hour',hr:9000,feat:['Projector','Sound system','Stage'],art:'seminar',c:['#efe9e1','#a3123f'],rate:4.4,rv:37},
-{id:8,name:'Skyline Rooftop',city:'Gujranwala',area:'DC Road',type:'Rooftop venue',cap:80,min:15,cats:['party','corp'],slot:'meal',ph:[1600,2200,2900],rent:15000,feat:['Rooftop','Music allowed'],art:'rooftop',c:['#10183a','#ff9f5a'],rate:4.6,rv:88},
-{id:9,name:'Sialkot Grand Marquee',city:'Sialkot',area:'Cantt',type:'Marquee',cap:700,min:150,cats:['shaadi','corp','party'],slot:'meal',ph:[1700,2300,3000],rent:55000,feat:['AC','Parking 180'],art:'marquee',c:['#3a1250','#f1cf86'],rate:4.7,rv:133},
-{id:10,name:'Sialkot CoWork Hub',city:'Sialkot',area:'Paris Road',type:'Meeting room',cap:12,min:1,cats:['meeting','conf'],slot:'hour',hr:3000,feat:['Screen','WiFi','Coffee'],art:'meeting',c:['#e6ece4','#2f7a4a'],rate:4.6,rv:29},
-{id:11,name:'Gujrat Royal Banquet',city:'Gujrat',area:'GT Road',type:'Banquet hall',cap:600,min:100,cats:['shaadi','party','corp'],slot:'meal',ph:[1300,1800,2400],rent:35000,feat:['AC','Parking 100'],art:'banquet',c:['#4a2410','#f5c36b'],rate:4.5,rv:77},
-{id:12,name:'Gujrat Executive Rooms',city:'Gujrat',area:'Jalalpur Road',type:'Meeting room',cap:8,min:1,cats:['meeting'],slot:'hour',hr:2000,feat:['Screen','WiFi'],art:'meeting',c:['#ece6f0','#5a3a8a'],rate:4.3,rv:18}];
-const SL={meal:[['L','Lunch','12–4 pm'],['D','Dinner','7–11 pm']],hour:[['9','9–11 am'],['11','11–1 pm'],['14','2–4 pm'],['16','4–6 pm']]};
-const TIER=['Classic','Premium','Royal'],REF=[['None',0],['Tea & snacks',350],['Lunch box',1200]];
-const booked={},K=(v,d,s)=>v+'|'+d+'|'+s;
-let sd=42;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
-const pad=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-for(let i=0;i<92;i++){const d=new Date(2027,2,1);d.setDate(1+i);V.forEach(v=>SL[v.slot].forEach(([s])=>{if(rnd()<(v.slot==='hour'?.33:s==='D'?.45:.25))booked[K(v.id,dstr(d),s)]='Booked'}))}
-delete booked[K(1,'2027-03-15','D')];booked[K(1,'2027-03-15','L')]='Booked';delete booked[K(5,'2027-03-15','11')];delete booked[K(5,'2027-03-15','14')];booked[K(5,'2027-03-15','9')]='Booked';
-const S={cat:'shaadi',sel:1,picks:[],tier:1,ref:1,cmp:[],fav:[1],done:null,appB:[],ov:1,om:new Date(2027,2,1)};
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pk=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
-const fd=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const cat=()=>CATS.find(c=>c.k===S.cat),G=()=>Math.max(1,+$('guests').value||1);
+const pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>new Date(s+'T00:00'),addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const fd=s=>pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fdl=s=>pd(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const TODAY=ds(new Date());
+const DEF=(()=>{const d=pd(addD(TODAY,10));while(d.getDay()!==6)d.setDate(d.getDate()+1);return ds(d)})();
+const IC={rings:'<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M12 4l2 3h-4z"/>',balloon:'<ellipse cx="12" cy="9" rx="5.5" ry="6.5"/><path d="M12 15.5l-1 2h2zM12 17.5c0 2-2 2.5-1 4.5"/>',brief:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',mic:'<rect x="4" y="4" width="16" height="10" rx="1.5"/><path d="M12 14v6M8 20h8M7 10l3-2 3 2 4-3"/>',tower:'<path d="M5 21V6l7-3 7 3v15M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',ticket:'<path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',store:'<path d="M4 10l1.5-5h13L20 10M4 10h16v10H4zM10 20v-5h4v5"/>'};
+const CATS=[{k:'shaadi',n:'Shaadi',g:400,sub:['Barat','Walima','Mehndi','Nikah'],ic:'rings'},{k:'party',n:'Party',g:80,sub:['Birthday','Aqeeqa','Family dinner'],ic:'balloon'},{k:'meeting',n:'Meeting room',g:8,sub:['Client meeting','Team meeting','Interview'],ic:'brief'},{k:'conf',n:'Conference',g:60,sub:['Training','Seminar','Workshop'],ic:'mic'},{k:'corp',n:'Corporate event',g:150,sub:['Annual dinner','Product launch','Award night'],ic:'tower'}];
+const ART={marquee:['#4a1036','#febb02'],banquet:['#0f3b4a','#f5c36b'],lawn:['#6b2a5a','#ffb35c'],ballroom:['#1c2a52','#e9c46a'],meeting:['#dfe8ee','#006ce4'],boardroom:['#1e2a38','#febb02'],seminar:['#efe9e1','#c4122f'],rooftop:['#10183a','#ff9f5a']};
+const TYPES={'Marquee':'marquee','Banquet hall':'banquet','Lawn':'lawn','Hotel ballroom':'ballroom','Meeting room':'meeting','Boardroom':'boardroom','Seminar hall':'seminar','Rooftop venue':'rooftop','Farmhouse':'lawn'};
+const BASE=[
+{id:1,name:'Royal Palace Marquee',city:'Gujranwala',area:'GT Road',type:'Marquee',cap:800,min:150,cats:['shaadi','corp','party'],slot:'meal',ph:[1800,2400,3200],rent:60000,feat:['Air-conditioned','Parking for 200','Bridal room','In-house catering'],art:'marquee',rate:9.1,rv:212},
+{id:2,name:'Shalimar Banquet Hall',city:'Gujranwala',area:'Satellite Town',type:'Banquet hall',cap:500,min:100,cats:['shaadi','party','corp'],slot:'meal',ph:[1500,2000,2700],rent:40000,feat:['Air-conditioned','Parking for 120','Separate family hall'],art:'banquet',rate:8.6,rv:148},
+{id:3,name:'Gulshan Lawn & Farmhouse',city:'Gujranwala',area:'Wapda Town',type:'Lawn',cap:1000,min:200,cats:['shaadi','corp'],slot:'meal',ph:[1400,1900,2600],rent:50000,feat:['Open-air lawn','Parking for 300','Generator backup'],art:'lawn',rate:8.4,rv:96},
+{id:4,name:'Pearl Grand Ballroom',city:'Gujranwala',area:'Civil Lines',type:'Hotel ballroom',cap:350,min:40,cats:['shaadi','corp','conf','party'],slot:'meal',ph:[2800,3500,4500],rent:80000,feat:['Air-conditioned','Valet parking','Projector & sound','Hotel rooms for guests'],art:'ballroom',rate:9.3,rv:301},
+{id:5,name:'TechHub Meeting Room A',city:'Gujranwala',area:'Model Town',type:'Meeting room',cap:10,min:1,cats:['meeting'],slot:'hour',hr:2500,feat:['75" screen','Fibre WiFi','Whiteboard','Air-conditioned'],art:'meeting',rate:8.9,rv:64},
+{id:6,name:'Business Centre Boardroom',city:'Gujranwala',area:'Civil Lines',type:'Boardroom',cap:20,min:1,cats:['meeting','conf'],slot:'hour',hr:4500,feat:['Video call setup','Tea service','Parking','Air-conditioned'],art:'boardroom',rate:9.0,rv:41},
+{id:7,name:'Chamber Seminar Hall',city:'Gujranwala',area:'GT Road',type:'Seminar hall',cap:150,min:20,cats:['conf','corp'],slot:'hour',hr:9000,feat:['Projector','Sound system','Stage','Air-conditioned'],art:'seminar',rate:8.2,rv:37},
+{id:8,name:'Skyline Rooftop',city:'Gujranwala',area:'DC Road',type:'Rooftop venue',cap:80,min:15,cats:['party','corp'],slot:'meal',ph:[1600,2200,2900],rent:15000,feat:['Rooftop view','Music allowed','Parking'],art:'rooftop',rate:8.7,rv:88},
+{id:9,name:'Sialkot Grand Marquee',city:'Sialkot',area:'Cantt',type:'Marquee',cap:700,min:150,cats:['shaadi','corp','party'],slot:'meal',ph:[1700,2300,3000],rent:55000,feat:['Air-conditioned','Parking for 180','Bridal room'],art:'marquee',rate:8.9,rv:133},
+{id:10,name:'Sialkot CoWork Hub',city:'Sialkot',area:'Paris Road',type:'Meeting room',cap:12,min:1,cats:['meeting','conf'],slot:'hour',hr:3000,feat:['Screen','WiFi','Coffee','Air-conditioned'],art:'meeting',rate:8.5,rv:29},
+{id:11,name:'Gujrat Royal Banquet',city:'Gujrat',area:'GT Road',type:'Banquet hall',cap:600,min:100,cats:['shaadi','party','corp'],slot:'meal',ph:[1300,1800,2400],rent:35000,feat:['Air-conditioned','Parking for 100'],art:'banquet',rate:8.3,rv:77},
+{id:12,name:'Gujrat Executive Rooms',city:'Gujrat',area:'Jalalpur Road',type:'Meeting room',cap:8,min:1,cats:['meeting'],slot:'hour',hr:2000,feat:['Screen','WiFi','Air-conditioned'],art:'meeting',rate:8.0,rv:18}];
+const SL={meal:[['L','Lunch','12–4 pm'],['D','Dinner','7–11 pm']],hour:[['9','9–11 am','9–11 am'],['11','11–1 pm','11 am–1 pm'],['14','2–4 pm','2–4 pm'],['16','4–6 pm','4–6 pm']]};
+const TIER=['Classic','Premium','Royal'],TI=[['1 salan (chicken)','Biryani or pulao','Naan & raita','1 sweet dish','Cold drinks'],['2 salan incl. mutton','Biryani and pulao','Chicken tikka BBQ','2 sweet dishes','Water & cold drinks'],['3 salan incl. mutton karahi','Biryani, pulao & live BBQ','Live chaat & kulfi stations','3 desserts','Welcome drinks & green tea']];
+const REF=[['Room only',0,['Room, screen and WiFi','Drinking water']],['Tea & snacks',350,['Tea or coffee','Biscuits & samosa','Drinking water']],['Lunch box',1200,['Rice dish & salad','Dessert','Soft drink & water']]];
+const ABOUT={marquee:'A large air-conditioned marquee with a lit entrance and a bridal room. Catering is cooked in-house, and the floor plan suits barat and walima receptions.',banquet:'A classic banquet hall with a separate family section, fixed stage and in-house kitchen. Easy to reach, with staff who run several weddings a week.',lawn:'An open-air lawn under string lights, with space for large guest lists, a stage and a separate dining area. Generator backup is included.',ballroom:'A hotel ballroom with chandeliers, valet parking and rooms for out-of-town guests. Suited to formal receptions, launches and seminars.',meeting:'A quiet, air-conditioned meeting room with a large screen and fibre WiFi. Book by the 2-hour block, walk in and start.',boardroom:'A formal boardroom with a long table, video-call setup and tea service. Suited to client meetings and board sessions.',seminar:'A seminar hall with tiered seating, a stage, projector and sound. Suited to trainings, seminars and workshops.',rooftop:'A rooftop space with a city view and string lights. Suited to birthdays, small dinners and team evenings.'};
+let store;
+const KEY='mehfil.v2';
+function hsh(a){a=(a^61)^(a>>>16);a=a+(a<<3);a^=a>>>4;a=Math.imul(a,0x27d4eb2d);a^=a>>>15;return(a>>>0)/4294967296}
+function seed(v,booked){for(let i=0;i<180;i++){const d=addD(TODAY,i),wd=pd(d).getDay(),we=wd===0||wd===6||wd===5;SL[v.slot].forEach(([s],j)=>{const p=v.slot==='hour'?(wd===0?.1:.38):(s==='D'?(we?.62:.38):(we?.35:.18));if(hsh(v.id*100003+i*31+j*7+1)<p)booked[K(v.id,d,s)]='Booked'})}}
+const K=(v,d,s)=>v+'|'+d+'|'+s;
+function fresh(){const b={};BASE.forEach(v=>seed(v,b));delete b[K(1,DEF,'D')];b[K(1,DEF,'L')]='Booked';b[K(2,DEF,'L')]='Booked';b[K(2,DEF,'D')]='Booked';delete b[K(5,addD(TODAY,1),'11')];delete b[K(5,addD(TODAY,1),'14')];return{v:2,venues:JSON.parse(JSON.stringify(BASE)),booked:b,bookings:[],inq:[],fav:[1,4],next:100}}
+try{store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){store=null}
+if(!store||store.v!==2)store=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const VS=()=>store.venues,VV=id=>store.venues.find(v=>v.id===+id);
+const isB=(v,d,s)=>!!store.booked[K(v,d,s)];
+const freeOn=(v,d)=>SL[v.slot].filter(([s])=>!isB(v.id,d,s));
+const S={cat:'shaadi',city:'Gujranwala',date:DEF,guests:400,occ:'Barat',sort:'best',ac:false,park:false,fit:true,tier:1,ref:1,picks:[],step:'pick',last:null,om:new Date(new Date().getFullYear(),new Date().getMonth(),1),vm:null,ov:1,cancelArm:null,style:'marquee'};
+const cat=()=>CATS.find(c=>c.k===S.cat);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 /* venue scenes */
-function art(v,x){const id='a'+v.id+x,[a,b]=v.c;let s=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">`;
+function art(v,x){const id='a'+v.id+x,[a,b]=v.c||ART[v.art];let q=v.id*97+7;const rr=()=>(q=q*16807%2147483647);
+let s=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">`;
 const st=(c1,c2)=>`<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="200" fill="url(#${id})"/>`;
-const stars=n=>{let o='';let q=v.id*97;for(let i=0;i<n;i++){q=q*16807%2147483647;o+=`<circle cx="${q%400}" cy="${(q>>8)%90}" r="${(q%3)/2+.4}" fill="#fff" opacity=".7"/>`}return o};
+const stars=n=>{let o='';for(let i=0;i<n;i++){rr();o+=`<circle cx="${q%400}" cy="${(q>>8)%90}" r="${(q%3)/2+.4}" fill="#fff" opacity=".7"/>`}return o};
 const bulbs=(y0,dip,c)=>{let o=`<path d="M0 ${y0} Q200 ${y0+dip*2} 400 ${y0}" stroke="#ffffff33" fill="none"/>`;for(let i=0;i<=20;i++){const t=i/20,y=y0+dip*4*t*(1-t);o+=`<circle cx="${t*400}" cy="${y+3}" r="2.6" fill="${c}"/><circle cx="${t*400}" cy="${y+3}" r="7" fill="${c}" opacity=".18"/>`}return o};
 switch(v.art){
-case'marquee':s+=st('#0b0512',a)+stars(30)+`<path d="M30 190V112L110 62 200 100 290 62 370 112V190Z" fill="#f8efe1"/><path d="M30 112L110 62 200 100 290 62 370 112" fill="none" stroke="${b}" stroke-width="5"/>`+[60,95,130,165,235,270,305,340].map(x=>`<path d="M${x} ${x<200?(x<110?112-(x-30)*.6:62+(x-110)*.42):(x<290?100-(x-200)*.42:62+(x-290)*.6)} V190" stroke="${b}" stroke-width="2" opacity=".5"/>`).join('')+`<path d="M168 190V146Q200 112 232 146V190Z" fill="#2a0f1e"/><path d="M178 190V150Q200 126 222 150V190Z" fill="${b}" opacity=".55"/>`+bulbs(40,10,b)+`<rect y="188" width="400" height="12" fill="#0b0512"/>`;break;
+case'marquee':s+=st('#0b0512',a)+stars(30)+`<path d="M30 190V112L110 62 200 100 290 62 370 112V190Z" fill="#f8efe1"/><path d="M30 112L110 62 200 100 290 62 370 112" fill="none" stroke="${b}" stroke-width="5"/><path d="M168 190V146Q200 112 232 146V190Z" fill="#2a0f1e"/><path d="M178 190V150Q200 126 222 150V190Z" fill="${b}" opacity=".6"/>`+[60,95,130,270,305,340].map(x=>`<rect x="${x-9}" y="140" width="18" height="26" rx="9" fill="${b}" opacity=".45"/>`).join('')+bulbs(40,10,b)+`<rect y="188" width="400" height="12" fill="#0b0512"/>`;break;
 case'banquet':s+=st('#120818',a)+stars(18)+`<rect x="60" y="80" width="280" height="110" fill="#1a0d14"/><path d="M60 80h280v-8H60z" fill="${b}"/><ellipse cx="200" cy="72" rx="44" ry="30" fill="#24121c"/><path d="M156 72a44 30 0 0188 0" fill="none" stroke="${b}" stroke-width="2"/>`+[0,1,2,3,4,5].map(i=>`<path d="M${78+i*44} 186V122Q${96+i*44} 98 ${114+i*44} 122V186Z" fill="${b}" opacity="${i%2?.75:.95}"/>`).join('')+`<rect y="186" width="400" height="14" fill="#0e060c"/>`;break;
-case'lawn':s+=st(a,b)+`<circle cx="320" cy="120" r="26" fill="#ffe2a8" opacity=".8"/>`+[30,70,345,380].map((x,i)=>`<circle cx="${x}" cy="${110-i%2*14}" r="${34+i%2*8}" fill="#1c2a1c"/><rect x="${x-3}" y="${120}" width="6" height="60" fill="#1c2a1c"/>`).join('')+bulbs(70,18,'#ffd27a')+bulbs(90,14,'#ffe9b8')+`<rect y="168" width="400" height="32" fill="#14200f"/>`+[110,170,230,290].map(x=>`<ellipse cx="${x}" cy="172" rx="20" ry="5" fill="#fff8ec"/><rect x="${x-18}" y="172" width="36" height="12" fill="#efe3d0"/>`).join('');break;
-case'ballroom':s+=st(a,'#0c0710')+[0,1,2,3].map(i=>`<path d="M${i<2?i*30:400-(i-2)*30} 0Q${i<2?i*30+40:400-(i-2)*30-40} 100 ${i<2?i*30+10:390-(i-2)*30} 200H${i<2?i*30-30:430-(i-2)*30}Z" fill="${b}" opacity=".22"/>`).join('')+`<line x1="200" y1="0" x2="200" y2="40" stroke="${b}"/>`+[[200,46,46],[200,64,64],[200,82,40]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="5" fill="none" stroke="${b}" stroke-width="2"/>`+Array.from({length:9},(_,k)=>`<circle cx="${x-w+k*w/4}" cy="${y+4}" r="2.4" fill="#fff6dc"/>`).join('')).join('')+`<circle cx="200" cy="64" r="60" fill="${b}" opacity=".12"/><ellipse cx="200" cy="200" rx="230" ry="44" fill="#1b1222"/>`+[90,160,240,310].map(x=>`<ellipse cx="${x}" cy="176" rx="24" ry="6" fill="#fff"/><path d="M${x-22} 176h44v10h-44z" fill="#e9e1ef"/>`).join('');break;
+case'lawn':s+=st(a,b)+`<circle cx="320" cy="120" r="26" fill="#ffe2a8" opacity=".8"/>`+[30,70,345,380].map((x,i)=>`<circle cx="${x}" cy="${110-i%2*14}" r="${34+i%2*8}" fill="#1c2a1c"/><rect x="${x-3}" y="120" width="6" height="60" fill="#1c2a1c"/>`).join('')+bulbs(70,18,'#ffd27a')+bulbs(90,14,'#ffe9b8')+`<rect y="168" width="400" height="32" fill="#14200f"/>`+[110,170,230,290].map(x=>`<ellipse cx="${x}" cy="172" rx="20" ry="5" fill="#fff8ec"/><rect x="${x-18}" y="172" width="36" height="12" fill="#efe3d0"/>`).join('');break;
+case'ballroom':s+=st(a,'#0c0710')+`<path d="M0 0Q50 100 10 200H0Z" fill="${b}" opacity=".22"/><path d="M400 0Q350 100 390 200H400Z" fill="${b}" opacity=".22"/><line x1="200" y1="0" x2="200" y2="40" stroke="${b}"/>`+[[46,46],[64,64],[82,40]].map(([y,w])=>`<ellipse cx="200" cy="${y}" rx="${w}" ry="5" fill="none" stroke="${b}" stroke-width="2"/>`+Array.from({length:9},(_,k)=>`<circle cx="${200-w+k*w/4}" cy="${y+4}" r="2.4" fill="#fff6dc"/>`).join('')).join('')+`<circle cx="200" cy="64" r="60" fill="${b}" opacity=".12"/><ellipse cx="200" cy="200" rx="230" ry="44" fill="#1b1222"/>`+[90,160,240,310].map(x=>`<ellipse cx="${x}" cy="176" rx="24" ry="6" fill="#fff"/><path d="M${x-22} 176h44v10h-44z" fill="#e9e1ef"/>`).join('');break;
 case'meeting':s+=st(a,'#c9d4dc')+`<rect x="250" y="22" width="120" height="96" fill="#bfe1f2" stroke="#fff" stroke-width="5"/><path d="M310 22v96M250 70h120" stroke="#fff" stroke-width="4"/><path d="M250 100l30-20 30 14 30-24 30 18v30h-120z" fill="#8fbfd6"/><rect x="40" y="34" width="150" height="86" rx="6" fill="#1b2430"/><path d="M56 104l26-22 24 14 30-30 34 20" fill="none" stroke="${b}" stroke-width="4"/>`+[70,130,190,250,310].map(x=>`<rect x="${x}" y="134" width="30" height="34" rx="8" fill="#2b3644"/>`).join('')+`<path d="M30 160h340l-20 20H50z" fill="#8a6a4e"/><rect y="186" width="400" height="14" fill="#b8c3cb"/>`;break;
-case'boardroom':s+=st(a,'#0d131b')+[0,1,2,3,4,5,6].map(i=>`<rect x="${30+i*50}" y="${40+(i*37)%40}" width="34" height="${120-(i*37)%40}" fill="#0f1822"/>`+Array.from({length:6},(_,k)=>`<rect x="${36+i*50+(k%2)*14}" y="${50+(i*37)%40+Math.floor(k/2)*16}" width="7" height="7" fill="${b}" opacity="${(i+k)%3?.8:.25}"/>`).join('')).join('')+`<rect y="0" width="400" height="130" fill="none" stroke="#3a4656" stroke-width="10"/><ellipse cx="200" cy="176" rx="170" ry="26" fill="#3b2a1e"/><ellipse cx="200" cy="172" rx="160" ry="20" fill="#5a4030"/>`+[60,120,180,240,300,340].map(x=>`<rect x="${x-12}" y="140" width="24" height="22" rx="6" fill="#141c26"/>`).join('');break;
+case'boardroom':s+=st(a,'#0d131b')+[0,1,2,3,4,5,6].map(i=>`<rect x="${30+i*50}" y="${40+(i*37)%40}" width="34" height="${120-(i*37)%40}" fill="#0f1822"/>`+Array.from({length:6},(_,k)=>`<rect x="${36+i*50+(k%2)*14}" y="${50+(i*37)%40+Math.floor(k/2)*16}" width="7" height="7" fill="${b}" opacity="${(i+k)%3?.8:.25}"/>`).join('')).join('')+`<rect width="400" height="130" fill="none" stroke="#3a4656" stroke-width="10"/><ellipse cx="200" cy="176" rx="170" ry="26" fill="#3b2a1e"/><ellipse cx="200" cy="172" rx="160" ry="20" fill="#5a4030"/>`+[60,120,180,240,300,340].map(x=>`<rect x="${x-12}" y="140" width="24" height="22" rx="6" fill="#141c26"/>`).join('');break;
 case'seminar':s+=st(a,'#d8cfc3')+`<rect x="110" y="18" width="180" height="96" rx="4" fill="#fff" stroke="#c9bfb2" stroke-width="3"/><rect x="128" y="34" width="70" height="10" fill="${b}"/><rect x="128" y="54" width="140" height="6" fill="#d9d0c4"/><rect x="128" y="68" width="120" height="6" fill="#d9d0c4"/><rect x="128" y="82" width="90" height="6" fill="#d9d0c4"/><rect x="40" y="114" width="320" height="10" fill="#6b4a32"/>`+[0,1,2].map(r=>Array.from({length:9-r},(_,k)=>`<rect x="${34+r*14+k*(36+r*2)}" y="${138+r*22}" width="${26+r*2}" height="${16+r*2}" rx="5" fill="${b}" opacity="${.9-r*.15}"/>`).join('')).join('');break;
-case'rooftop':s+=st('#05081c',a)+stars(36)+`<circle cx="330" cy="40" r="14" fill="#fff2d6"/>`+Array.from({length:14},(_,i)=>{const h=40+(i*53)%70;return `<rect x="${i*30}" y="${150-h}" width="28" height="${h}" fill="#0a1030"/>`+Array.from({length:4},(_,k)=>`<rect x="${i*30+6+(k%2)*10}" y="${158-h+Math.floor(k/2)*14}" width="5" height="6" fill="${b}" opacity="${(i+k)%3?.7:.2}"/>`).join('')}).join('')+bulbs(110,16,b)+`<rect y="150" width="400" height="50" fill="#2a1a22"/>`+[90,200,310].map(x=>`<circle cx="${x}" cy="170" r="14" fill="#f4e6d4"/><rect x="${x-2}" y="170" width="4" height="22" fill="#8a6a4e"/>`).join('');break}
+default:s+=st('#05081c',a)+stars(36)+`<circle cx="330" cy="40" r="14" fill="#fff2d6"/>`+Array.from({length:14},(_,i)=>{const h=40+(i*53)%70;return `<rect x="${i*30}" y="${150-h}" width="28" height="${h}" fill="#0a1030"/>`+Array.from({length:4},(_,k)=>`<rect x="${i*30+6+(k%2)*10}" y="${158-h+Math.floor(k/2)*14}" width="5" height="6" fill="${b}" opacity="${(i+k)%3?.7:.2}"/>`).join('')}).join('')+bulbs(110,16,b)+`<rect y="150" width="400" height="50" fill="#2a1a22"/>`+[90,200,310].map(x=>`<circle cx="${x}" cy="170" r="14" fill="#f4e6d4"/><rect x="${x-2}" y="170" width="4" height="22" fill="#8a6a4e"/>`).join('')}
 return s+'</svg>'}
-function cats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat ${c.k===S.cat?'on':''}" data-k="${c.k}"><svg viewBox="0 0 24 24">${IC[c.ic]}</svg><span>${c.n}<small>${c.d}</small></span></button>`).join('')}
-function occ(keep){const c=cat();$('occ').innerHTML=c.sub.map(o=>`<option>${o}</option>`).join('');if(keep)$('occ').value=keep}
-function pickFirst(){const vs=list();if(!vs.find(v=>v.id===S.sel)){S.sel=vs[0]?vs[0].id:null;S.picks=[]}S.cmp=S.cmp.filter(id=>vs.some(v=>v.id===id));S.done=null}
-const list=()=>V.filter(v=>v.city===$('city').value&&v.cats.includes(S.cat));
-$('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;S.cat=b.dataset.k;$('guests').value=cat().g;occ();cats();S.picks=[];pickFirst();render()});
-window.say=(k,c,d,g,o)=>{S.cat=k;cats();$('city').value=c;$('date').value=d;$('guests').value=g;occ(o);S.picks=[];S.sel=null;pickFirst();render();$('res').scrollIntoView({behavior:'smooth'})};
-['city','date','guests','occ'].forEach(i=>$(i).addEventListener('change',()=>{if(i!=='guests'&&i!=='occ')S.picks=[];pickFirst();render()}));
-function price(v,n){const g=G();n=Math.max(1,n);if(v.slot==='meal'){const food=g*v.ph[S.tier],dec={shaadi:$('occ').value==='Mehndi'?60000:40000,corp:30000,party:12000,conf:10000}[S.cat]||10000,sub=food+v.rent+dec,tax=Math.round(sub*.16);return{lines:[[`Food · ${g} × ${pk(v.ph[S.tier])}`,food],['Venue rent',v.rent],[S.cat==='shaadi'?'Stage & decor':'Setup & decor',dec],['Tax 16%',tax]],total:sub+tax,pay:S.cat==='party'?10000:25000,full:false}}
+/* pricing */
+function price(v,n){const g=Math.max(1,+S.guests||1);n=Math.max(1,n);if(v.slot==='meal'){const food=g*v.ph[S.tier],dec=({shaadi:S.occ==='Mehndi'?60000:40000,corp:30000,party:12000,conf:10000})[S.cat]||10000,sub=food+v.rent+dec,tax=Math.round(sub*.16);return{lines:[[`Food · ${g} × ${pk(v.ph[S.tier])}`,food],['Venue rent',v.rent],[S.cat==='shaadi'?'Stage & decor':'Setup & decor',dec],['Tax 16%',tax]],total:sub+tax,pay:S.cat==='party'?10000:25000,full:false}}
 const hrs=n*2,room=v.hr*hrs,f=g*REF[S.ref][1],sub=room+f,tax=Math.round(sub*.16);return{lines:[[`Room · ${hrs} hrs × ${pk(v.hr)}`,room],[`${REF[S.ref][0]} · ${g} × ${pk(REF[S.ref][1])}`,f],['Tax 16%',tax]],total:sub+tax,pay:sub+tax,full:true}}
-const from=v=>v.slot==='meal'?`<span class="price">${pk(v.ph[0])}</span> <small>per head</small>`:`<span class="price">${pk(v.hr)}</span> <small>per hour</small>`;
-const star='<svg viewBox="0 0 24 24" width="12" height="12" fill="#f1cf86"><path d="M12 2l3 7 7 .6-5.3 4.6L18.5 21 12 17l-6.5 4 1.8-6.8L2 9.6 9 9z"/></svg>';
-function render(){
- const vs=list(),d=$('date').value,g=G();
- $('rt').textContent=vs.length?`${vs.length} ${cat().n.toLowerCase()} venues in ${$('city').value}`:'No venues yet';
- $('rs').textContent=fd(d)+' · '+g+' guests · '+$('occ').value;
- $('list').innerHTML=vs.length?vs.map(v=>{const fit=g<=v.cap&&g>=v.min;const fr=SL[v.slot].filter(([s])=>!booked[K(v.id,d,s)]).length;return `<article class="v ${v.id===S.sel?'sel':''}" data-v="${v.id}">
- <div class="art">${art(v,'c')}<div class="badges"><span class="badge">${star}<b>${v.rate}</b> (${v.rv})</span><span class="badge">✓ Verified</span>${fr?`<span class="badge">${fr} slot${fr>1?'s':''} free</span>`:''}</div><button class="heart ${S.fav.includes(v.id)?'on':''}" data-fav="${v.id}" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button></div>
- <div class="vb"><h3>${esc(v.name)}</h3><div class="meta">${esc(v.type)} · ${esc(v.area)} · ${v.min>1?v.min+'–':'up to '}${v.cap} guests</div><div class="meta">${v.feat.map(esc).join(' · ')}</div>${from(v)}
- ${fit?'':`<div class="warn">${g>v.cap?'Too small':'Minimum '+v.min+' guests'} for ${g}</div>`}
- <div class="slots">${SL[v.slot].map(([s,l])=>booked[K(v.id,d,s)]?`<span class="slot taken">${l}</span>`:`<button class="slot free ${S.sel===v.id&&S.picks.includes(s)?'pick':''}" data-s="${s}" data-v="${v.id}" ${fit?'':'disabled'}>${l}</button>`).join('')}</div>
- <button class="slot" style="background:none;border-color:var(--line);color:var(--ink);justify-self:start" data-c="${v.id}">${S.cmp.includes(v.id)?'✓ In compare':'+ Compare'}</button></div></article>`}).join(''):`<div class="empty" style="grid-column:1/-1">No ${cat().n.toLowerCase()} venues listed in ${esc($('city').value)} yet. Try Gujranwala.</div>`;
- book();cmp();
-}
-$('list').addEventListener('click',e=>{const b=e.target.closest('button'),c=e.target.closest('[data-v]');
- if(b&&b.dataset.fav){const id=+b.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];render();return}
- if(b&&b.dataset.c){const id=+b.dataset.c;S.cmp=S.cmp.includes(id)?S.cmp.filter(x=>x!==id):[...S.cmp,id].slice(-3);render();return}
- if(b&&b.dataset.s){const id=+b.dataset.v,s=b.dataset.s,v=V.find(x=>x.id===id);if(S.sel!==id)S.picks=[];S.sel=id;S.done=null;if(v.slot==='hour')S.picks=S.picks.includes(s)?S.picks.filter(x=>x!==s):[...S.picks,s];else S.picks=S.picks[0]===s?[]:[s];render();return}
- if(c&&+c.dataset.v!==S.sel){S.sel=+c.dataset.v;S.picks=[];S.done=null;render()}});
-const tick='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
-function book(){
- const v=V.find(x=>x.id===S.sel),bk=$('book'),mb=$('mbar');
- if(!v){bk.innerHTML='';mb.classList.remove('show');return}
- const d=$('date').value,p=price(v,S.picks.length),slot=SL[v.slot];
- mb.classList.toggle('show',$('C').hidden===false&&!S.done);$('mbn').textContent=v.name;$('mbt').textContent=pk(p.total);
- if(S.done){const x=S.done;bk.innerHTML=`<div class="art">${art(v,'b')}</div><div class="sb"><div class="sub">Confirmed</div><div class="ticket"><div style="font-size:13px;opacity:.75">Booking ${x.ref}</div><h3>${esc(v.name)}</h3><div>${fd(x.d)}<br>${x.slots.map(s=>slot.find(z=>z[0]===s)[2]).join(', ')}</div><div class="cut"></div><div style="display:flex;justify-content:space-between;gap:10px"><span>${x.full?'Paid in full':'Token paid'}<br><b>${pk(x.pay)}</b></span><span style="text-align:right">${x.full?'Balance':'Pay at venue'}<br><b>${pk(x.total-x.pay)}</b></span></div></div>
- <p class="sub" style="margin-top:14px">The venue's calendar updated instantly. Share with family or your team on WhatsApp:</p><p style="font-size:14px;background:var(--panel2);border-radius:12px;padding:10px;user-select:all">${esc(v.name)} · ${fd(x.d)} · ${x.g} guests · ${pk(x.total)} · Ref ${x.ref}</p>
- <button class="cta ghost" onclick="view('o',${v.id})">See it in the owner portal</button></div>`;return}
- const isH=v.slot==='hour';
- bk.innerHTML=`<div class="art">${art(v,'b')}</div><div class="sb"><h2 style="font-size:24px">${esc(v.name)}</h2><div class="sub">${fd(d)} · ${G()} guests · ${esc($('occ').value)}</div>
- <div class="lbl" style="margin-top:14px">${isH?'Refreshments':'Menu'}</div>
- <div class="seg">${(isH?REF.map((r,i)=>[r[0],r[1]?pk(r[1])+'/head':'Room only',i]):TIER.map((t,i)=>[t,pk(v.ph[i])+'/head',i])).map(([n,sm,i])=>`<button data-t="${i}" class="${i===(isH?S.ref:S.tier)?'on':''}">${n}<small>${sm}</small></button>`).join('')}</div>
- <div class="lbl">${isH?'Time blocks (pick one or more)':'Slot'}</div>
- <div class="slots" style="margin:8px 0 10px">${slot.map(([s,l,t])=>booked[K(v.id,d,s)]?`<span class="slot taken">${isH?l:l+' · '+t}</span>`:`<button class="slot free ${S.picks.includes(s)?'pick':''}" data-bs="${s}">${isH?l:l+' · '+t}</button>`).join('')}</div>
- ${p.lines.map(([l,a])=>`<div class="row"><span>${l}</span><span>${pk(a)}</span></div>`).join('')}
- <div class="tot"><span class="sub">All-in total<br>no hidden charges</span><b>${pk(p.total)}</b></div>
- <button class="cta" id="pay" ${S.picks.length?'':'disabled'}>${S.picks.length?(p.full?'Book now · pay '+pk(p.pay):'Lock this date · pay '+pk(p.pay)+' token'):'Pick a free '+(isH?'time block':'slot')+' to continue'}</button>
- <div class="trust"><div>${tick}<span><b>Date guarantee.</b> If the venue double-books you, you get your money back plus compensation.</span></div><div>${tick}<span>${isH?'Free cancellation up to 24 hours before.':'Token refundable up to 30 days before. Balance paid to the venue.'}</span></div><div>${tick}<span>Verified photos, prices and capacity.</span></div></div></div>`;
- bk.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(isH)S.ref=+b.dataset.t;else S.tier=+b.dataset.t;render()});
- bk.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{const s=b.dataset.bs;if(isH)S.picks=S.picks.includes(s)?S.picks.filter(x=>x!==s):[...S.picks,s];else S.picks=[s];render()});
- const pay=$('pay');if(pay)pay.onclick=()=>{const ref='MHF-'+(2401+S.appB.length);S.picks.forEach(s=>booked[K(v.id,d,s)]='App');const x={ref,vid:v.id,d,slots:[...S.picks],g:G(),occ:$('occ').value,total:p.total,pay:p.pay,full:p.full};S.appB.push(x);S.done=x;S.picks=[];render();owner()};
-}
-function cmp(){const vs=S.cmp.map(id=>V.find(v=>v.id===id)).filter(Boolean),box=$('cmpBox');if(vs.length<2){box.hidden=true;return}box.hidden=false;const d=$('date').value;
- const tots=vs.map(v=>price(v,1).total),mn=Math.min(...tots);
- const rows=[['Type',v=>v.type],['Capacity',v=>(v.min>1?v.min+'–':'up to ')+v.cap],['Rating',v=>v.rate+' ('+v.rv+')'],['Price',v=>v.slot==='meal'?pk(v.ph[S.tier])+' / head':pk(v.hr)+' / hour'],['Free slots on '+fd(d).slice(5,11),v=>SL[v.slot].filter(([s])=>!booked[K(v.id,d,s)]).map(z=>z[1]).join(', ')||'None'],['Features',v=>v.feat.join(', ')]];
- box.innerHTML=`<div class="head"><h2>Side by side</h2><span class="sub">Totals for 1 slot, current guests and menu</span></div><div class="scroll"><table><tr><th></th>${vs.map(v=>`<th>${esc(v.name)}</th>`).join('')}</tr><tr><td>All-in total</td>${vs.map((v,i)=>`<td class="${tots[i]===mn?'best':''}">${pk(tots[i])}${tots[i]===mn?' · lowest':''}</td>`).join('')}</tr>${rows.map(([l,f])=>`<tr><td>${l}</td>${vs.map(v=>`<td>${esc(f(v))}</td>`).join('')}</tr>`).join('')}</table></div>`}
-/* owner portal */
-const OWN=[1,5,7];
-function owner(){
- const v=V.find(x=>x.id===S.ov),y=S.om.getFullYear(),m=S.om.getMonth(),n=new Date(y,m+1,0).getDate(),sl=SL[v.slot];
- $('vsw').innerHTML=OWN.map(id=>{const o=V.find(x=>x.id===id);return `<button class="cat ${id===S.ov?'on':''}" data-o="${id}"><span>${esc(o.name)}<small>${esc(o.type)} · demo login</small></span></button>`}).join('');
- let bk=0,fr=0,h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dow">${x}</div>`).join('')+'<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7);
- for(let i=1;i<=n;i++){const d=y+'-'+pad(m+1)+'-'+pad(i);h+=`<div class="day"><b>${i}</b>${sl.map(([s,l])=>{const t=booked[K(v.id,d,s)];t?bk++:fr++;return `<i class="${t==='App'?'a':t?'t':'f'}" data-d="${d}" data-s="${s}">${v.slot==='meal'?l:(+s>12?s-12:s)+(+s>=12?'p':'a')}</i>`}).join('')}</div>`}
- $('cal').innerHTML=h;$('calT').textContent=S.om.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
- const ab=S.appB.filter(b=>b.vid===v.id),rev=ab.reduce((a,b)=>a+b.pay,0);
- $('stats').innerHTML=[[bk,'slots booked this month'],[fr,'slots still free'],[ab.length,'bookings from Mehfil'],[pk(rev),'collected through app']].map(([a,b])=>`<div class="stat"><b>${a}</b><span class="sub">${b}</span></div>`).join('');
- $('obook').innerHTML=ab.length?ab.map(b=>`<div class="row"><span>${b.ref} · ${fd(b.d)}<br><span class="sub">${esc(b.occ)}, ${b.g} guests · ${b.slots.map(s=>sl.find(z=>z[0]===s)[1]).join(', ')}</span></span><span>${pk(b.pay)}</span></div>`).join(''):`<p class="sub">No app bookings yet. Book ${esc(v.name)} in the customer app and it appears here.</p>`;
- $('wi').placeholder=v.slot==='meal'?'15 March raat booked':'15 March 2 baje booked';
- if(!$('chat').dataset.v||+$('chat').dataset.v!==v.id){$('chat').dataset.v=v.id;$('chat').innerHTML=`<div class="bub">Assalam o Alaikum! <b>${esc(v.name)}</b> ki booking update ke liye bas likhein, maslan:<br><b>${v.slot==='meal'?'15 March raat booked':'15 March 2 baje booked'}</b> ya <b>18 March ${v.slot==='meal'?'din':'11 baje'} free</b>.</div>`}
-}
-$('vsw').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){S.ov=+b.dataset.o;owner()}});
-$('cal').addEventListener('click',e=>{const i=e.target.closest('i');if(!i)return;const k=K(S.ov,i.dataset.d,i.dataset.s);if(booked[k])delete booked[k];else booked[k]='Walk-in';owner();render()});
-window.mv=n=>{S.om=new Date(S.om.getFullYear(),S.om.getMonth()+n,1);owner()};
+const fromP=v=>v.slot==='meal'?`<span class="price">${pk(v.ph[0])}</span> <small>per head</small>`:`<span class="price">${pk(v.hr)}</span> <small>per hour</small>`;
+const nextFree=(v,d,n)=>{const o=[];for(let i=1;i<60&&o.length<n;i++){const x=addD(d,i);if(freeOn(v,x).length)o.push(x)}for(let i=1;i<30&&o.length<n+1;i++){const x=addD(d,-i);if(x>=TODAY&&freeOn(v,x).length){o.unshift(x);break}}return o.slice(0,n)};
+/* nav */
+const PAGES=[['explore','Explore','search'],['saved','Saved','heart'],['bookings','My bookings','ticket'],['owner','For venues','store']];
+function navs(cur){const top=cur==='venue'?'explore':cur==='list-venue'?'owner':cur;$('nav').innerHTML=PAGES.map(([h,n])=>`<a href="#${h}" class="${h===top?'on':''}">${n}${h==='bookings'&&store.bookings.filter(b=>b.status!=='cancelled').length?' ('+store.bookings.filter(b=>b.status!=='cancelled').length+')':''}</a>`).join('');
+$('bnav').innerHTML=PAGES.map(([h,n,i])=>`<a href="#${h}" class="${h===top?'on':''}"><svg viewBox="0 0 24 24">${IC[i]}</svg>${n==='My bookings'?'Bookings':n}</a>`).join('')}
+/* explore */
+function fillSearch(){$('cats').innerHTML=CATS.map(c=>`<button class="cat ${c.k===S.cat?'on':''}" data-k="${c.k}"><svg viewBox="0 0 24 24">${IC[c.ic]}</svg>${c.n}</button>`).join('');
+const cities=[...new Set(VS().map(v=>v.city))];$('city').innerHTML=cities.map(c=>`<option ${c===S.city?'selected':''}>${esc(c)}</option>`).join('');
+$('date').value=S.date;$('date').min=TODAY;$('guests').value=S.guests;$('occ').innerHTML=cat().sub.map(o=>`<option ${o===S.occ?'selected':''}>${o}</option>`).join('');$('sort').value=S.sort;
+const tm=addD(TODAY,1);$('voice').innerHTML=`<span class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>Bol kar dhoondein:`+[['shaadi',DEF,400,'Barat',`“${fd(DEF)} barat, 400 mehmaan”`],['meeting',tm,8,'Client meeting','“Kal 8 logon ki meeting”'],['party',addD(DEF,-1),60,'Birthday','“Birthday party, 60 log”']].map(([k,d,g,o,l])=>`<button class="say" data-say="${k}|${d}|${g}|${o}">${l}</button>`).join('')}
+function setCat(k){S.cat=k;const c=cat();S.occ=c.sub[0];S.guests=c.g;S.tier=1;fillSearch();renderList()}
+$('cats').onclick=e=>{const b=e.target.closest('.cat');if(b)setCat(b.dataset.k)};
+$('voice').onclick=e=>{const b=e.target.closest('[data-say]');if(!b)return;const[k,d,g,o]=b.dataset.say.split('|');S.cat=k;S.date=d;S.guests=+g;S.occ=o;S.city='Gujranwala';fillSearch();renderList();$('list').scrollIntoView({behavior:'smooth'})};
+$('sform').onsubmit=e=>{e.preventDefault();readSearch();renderList();$('list').scrollIntoView({behavior:'smooth'})};
+function readSearch(){S.city=$('city').value;S.date=$('date').value||DEF;if(S.date<TODAY)S.date=TODAY;S.guests=Math.max(1,+$('guests').value||1);S.occ=$('occ').value}
+['city','date','guests','occ'].forEach(i=>$(i).addEventListener('change',()=>{readSearch();renderList()}));
+$('sort').onchange=()=>{S.sort=$('sort').value;renderList()};
+$('flt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S[b.dataset.f]=!S[b.dataset.f];renderList()};
+function card(v){const d=S.date,g=+S.guests,fit=g<=v.cap&&g>=v.min,fr=freeOn(v,d);const nf=fr.length?[]:nextFree(v,d,3);
+return `<article class="v" data-v="${v.id}"><div class="art">${art(v,'c')}<div class="badges"><span class="badge"><span class="score">${v.rate.toFixed(1)}</span>${v.rv?v.rv+' reviews':'New'}</span>${v.own?'<span class="badge">New listing</span>':'<span class="badge">✓ Verified</span>'}</div><button class="heart ${store.fav.includes(v.id)?'on':''}" data-fav="${v.id}" aria-label="Save"><svg viewBox="0 0 24 24">${IC.heart}</svg></button></div>
+<div class="vb"><h3>${esc(v.name)}</h3><div class="meta">${esc(v.type)} · ${esc(v.area)}, ${esc(v.city)} · ${v.min>1?v.min+'–':'up to '}${v.cap} guests</div>${fromP(v)}
+${fit?'':`<div class="warn">${g>v.cap?'Too small':'Minimum '+v.min+' guests'} for ${g}</div>`}
+${fr.length?`<div class="slots">${fr.map(([s,l])=>`<span class="slot free">${l} free</span>`).join('')}</div>`:`<div class="meta" style="color:var(--rose);font-weight:700">Booked on ${fd(d)}. Free on:</div><div class="slots">${nf.map(x=>`<button class="slot alt" data-date="${x}">${fd(x)}</button>`).join('')||'<span class="meta">No free dates soon</span>'}</div>`}</div></article>`}
+function renderList(){const d=S.date,g=+S.guests;
+let vs=VS().filter(v=>v.city===S.city&&v.cats.includes(S.cat));
+if(S.ac)vs=vs.filter(v=>v.feat.some(f=>/air|AC/i.test(f)));if(S.park)vs=vs.filter(v=>v.feat.some(f=>/park|valet/i.test(f)));if(S.fit)vs=vs.filter(v=>g<=v.cap&&g>=v.min);
+const by={best:(a,b)=>(freeOn(b,d).length>0)-(freeOn(a,d).length>0)||b.rate-a.rate,price:(a,b)=>price(a,1).total-price(b,1).total,rating:(a,b)=>b.rate-a.rate,cap:(a,b)=>b.cap-a.cap}[S.sort];vs.sort(by);
+$('rt').textContent=`${vs.length} ${cat().n.toLowerCase()} venue${vs.length===1?'':'s'} in ${S.city}`;$('rs').textContent=`${fdl(d)} · ${g} guests · ${S.occ}`;
+$('flt').innerHTML=[['fit',`Fits ${g} guests`],['ac','Air-conditioned'],['park','Parking']].map(([k,l])=>`<button class="chip ${S[k]?'on':''}" data-f="${k}">${l}</button>`).join('');
+$('list').innerHTML=vs.length?vs.map(card).join(''):`<div class="empty" style="grid-column:1/-1">No ${cat().n.toLowerCase()} venues match in ${esc(S.city)}. Turn off a filter, try another city, or <a href="#list-venue">list a venue</a>.</div>`}
+$('list').onclick=e=>{const f=e.target.closest('[data-fav]');if(f){e.stopPropagation();fav(+f.dataset.fav);renderList();return}const dt=e.target.closest('[data-date]');if(dt){e.stopPropagation();S.date=dt.dataset.date;$('date').value=S.date;const c=e.target.closest('[data-v]');location.hash='venue-'+c.dataset.v;return}const c=e.target.closest('[data-v]');if(c)location.hash='venue-'+c.dataset.v};
+function fav(id){store.fav=store.fav.includes(id)?store.fav.filter(x=>x!==id):[...store.fav,id];save();toast(store.fav.includes(id)?'Saved to your shortlist':'Removed from saved')}
+/* venue page */
+function openVenue(v){if(!v.cats.includes(S.cat)){S.cat=v.cats[0];S.occ=cat().sub[0];if(S.guests>v.cap||S.guests<v.min)S.guests=Math.min(v.cap,Math.max(v.min,cat().g))}
+S.picks=[];S.step='pick';S.vm=new Date(pd(S.date).getFullYear(),pd(S.date).getMonth(),1);renderVenue(v)}
+function renderVenue(v){const isH=v.slot==='hour';
+$('vTitle').textContent=v.name;$('vMeta').textContent=`${v.type} · ${v.area}, ${v.city} · rated ${v.rate.toFixed(1)}${v.rv?' from '+v.rv+' reviews':''}`;
+const pkgs=isH?REF.map((r,i)=>`<button class="pkg ${i===S.ref?'on':''}" data-pk="${i}"><b>${r[0]}</b><span class="sub">${r[1]?pk(r[1])+' per head':'Included'}</span><ul>${r[2].map(x=>`<li>${x}</li>`).join('')}</ul></button>`).join(''):TIER.map((t,i)=>`<button class="pkg ${i===S.tier?'on':''}" data-pk="${i}"><b>${t}</b><span class="sub">${pk(v.ph[i])} per head</span><ul>${TI[i].map(x=>`<li>${x}</li>`).join('')}</ul></button>`).join('');
+$('vBody').innerHTML=`<div class="banner">${art(v,'v')}<div class="bact"><button id="vShare">Share</button><button id="vFav">${store.fav.includes(v.id)?'♥ Saved':'♡ Save'}</button></div></div>
+<div class="vgrid"><div>
+<div class="card"><div class="facts"><div class="fact"><span class="sub">Guests</span><b>${v.min>1?v.min+'–':'up to '}${v.cap}</b></div><div class="fact"><span class="sub">Booked by</span><b>${isH?'2-hour block':'Lunch or dinner'}</b></div><div class="fact"><span class="sub">Rating</span><b>${v.rate.toFixed(1)} / 10</b></div><div class="fact"><span class="sub">Good for</span><b style="font-size:14px">${v.cats.map(k=>CATS.find(c=>c.k===k).n).join(', ')}</b></div></div>
+<p style="margin:14px 0 0">${esc(v.about||ABOUT[v.art]||'')}</p></div>
+<div class="card"><h2>What's included</h2><ul class="ticks">${v.feat.map(f=>`<li>${esc(f)}</li>`).join('')}${isH?'<li>Water and cleaning</li>':'<li>Waiters and cleaning</li><li>Basic stage lighting</li>'}</ul></div>
+<div class="card"><h2>${isH?'Refreshments':'Food packages'}</h2><div class="pkgs" id="pkgs">${pkgs}</div></div>
+<div class="card"><div class="mhead"><h2 id="vcalT"></h2><div class="mnav"><button id="vmPrev" aria-label="Previous month">‹</button><button id="vmNext" aria-label="Next month">›</button></div></div><div class="legend"><span><i style="background:var(--green)"></i>Free slot</span><span><i style="background:var(--rose)"></i>Booked</span><span>Tap a date to choose it</span></div><div class="cal" id="vcal"></div></div>
+<div class="card"><h2>Location</h2><p style="margin:0">${esc(v.area)}, ${esc(v.city)}. The exact pin and the manager's number are shared on your booking ticket.</p></div>
+<div class="card"><h2>Policies</h2><ul class="ticks">${isH?'<li>Pay in full to confirm</li><li>Free cancellation up to 24 hours before</li><li>Extra hour billed at the hourly rate</li>':'<li>Token locks the date, balance paid at the venue</li><li>Token refundable up to 30 days before</li><li>Final guest count due 3 days before</li><li>Date guarantee against double booking</li>'}</ul></div>
+</div><aside class="sheet" id="sheet"></aside></div>`;
+vcal(v);sheet(v);
+$('pkgs').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(isH)S.ref=+b.dataset.pk;else S.tier=+b.dataset.pk;$('pkgs').querySelectorAll('.pkg').forEach(x=>x.classList.toggle('on',x===b));sheet(v)};
+$('vmPrev').onclick=()=>{S.vm=new Date(S.vm.getFullYear(),S.vm.getMonth()-1,1);vcal(v)};$('vmNext').onclick=()=>{S.vm=new Date(S.vm.getFullYear(),S.vm.getMonth()+1,1);vcal(v)};
+$('vFav').onclick=()=>{fav(v.id);$('vFav').textContent=store.fav.includes(v.id)?'♥ Saved':'♡ Save'};
+$('vShare').onclick=async()=>{const u=location.href.split('#')[0]+'#venue-'+v.id;try{await navigator.clipboard.writeText(u);toast('Link copied. Paste it on WhatsApp.')}catch(e){toast(u)}}}
+function vcal(v){const y=S.vm.getFullYear(),m=S.vm.getMonth(),n=new Date(y,m+1,0).getDate();$('vcalT').textContent=S.vm.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dow">${x}</div>`).join('')+'<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7);
+for(let i=1;i<=n;i++){const d=y+'-'+pad(m+1)+'-'+pad(i),past=d<TODAY;h+=`<button class="day ${past?'past':''} ${d===S.date?'cur':''}" data-d="${d}" ${past?'disabled':''}><b>${i}</b><span class="dots">${SL[v.slot].map(([s])=>`<i style="background:${isB(v.id,d,s)?'var(--rose)':'var(--green)'}"></i>`).join('')}</span></button>`}
+$('vcal').innerHTML=h;$('vcal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;S.date=b.dataset.d;S.picks=[];S.step='pick';vcal(v);sheet(v)}}
+function sheet(v){const isH=v.slot==='hour',d=S.date,p=price(v,S.picks.length),el=$('sheet'),mb=$('mbar');
+mb.classList.toggle('show',S.step!=='done');$('mbn').textContent=S.step==='pay'?'Confirm & pay':'All-in total';$('mbt').textContent=pk(p.total);$('mbgo').onclick=()=>el.scrollIntoView({behavior:'smooth'});
+if(S.step==='done'){const b=S.last;mb.classList.remove('show');el.innerHTML=`<h2>Date locked 🎉</h2><p class="sub">We sent the booking to the venue instantly.</p>${ticket(b)}<a class="cta" href="#bookings" style="text-decoration:none">See my bookings</a>`;return}
+if(S.step==='pay'){el.innerHTML=`<h2>Confirm &amp; pay</h2><p class="sub">${esc(v.name)} · ${fdl(d)} · ${S.picks.map(s=>SL[v.slot].find(z=>z[0]===s)[2]).join(', ')}</p>
+<div class="fields"><label class="fld w">Your name<input class="inp" id="cName" autocomplete="name" value="${esc(S.cn||'')}"></label><label class="fld w">Mobile number<input class="inp" id="cPhone" inputmode="tel" placeholder="03xx xxxxxxx" value="${esc(S.cp||'')}"></label></div>
+<div class="lbl">Pay with</div><div class="pm">${['JazzCash','Easypaisa','Debit/credit card','Bank transfer'].map((m,i)=>`<label><input type="radio" name="pm" value="${m}" ${i===0?'checked':''}>${m}</label>`).join('')}</div>
+<div class="tot"><span class="sub">${p.full?'Pay now':'Token now'}<br>${p.full?'':'Balance '+pk(p.total-p.pay)+' at venue'}</span><b>${pk(p.pay)}</b></div><div class="err" id="cErr"></div>
+<button class="cta" id="cPay">Pay ${pk(p.pay)} &amp; lock date</button><button class="cta ghost" id="cBack">Back</button><p class="sub" style="margin-top:10px">Demo: no money is taken.</p>`;
+$('cBack').onclick=()=>{S.step='pick';sheet(v)};$('cPay').onclick=()=>{const nm=$('cName').value.trim(),ph=$('cPhone').value.replace(/[\s-]/g,'');S.cn=nm;S.cp=$('cPhone').value;if(nm.length<2){$('cErr').textContent='Please enter your name.';return}if(!/^(03\d{9}|\+923\d{9})$/.test(ph)){$('cErr').textContent='Enter a mobile number like 0300 1234567.';return}
+const taken=S.picks.filter(s=>isB(v.id,d,s));if(taken.length){$('cErr').textContent='Sorry, that slot was just booked. Pick another.';S.picks=S.picks.filter(s=>!taken.includes(s));return}
+const b={ref:'MHF-'+(2400+store.bookings.length+1),vid:v.id,vname:v.name,area:v.area+', '+v.city,d,slots:[...S.picks],slotTxt:S.picks.map(s=>SL[v.slot].find(z=>z[0]===s)[2]).join(', '),g:+S.guests,occ:S.occ,total:p.total,pay:p.pay,full:p.full,name:nm,phone:ph,method:document.querySelector('input[name=pm]:checked').value,at:Date.now(),status:'confirmed'};
+S.picks.forEach(s=>store.booked[K(v.id,d,s)]='App:'+b.ref);store.bookings.push(b);save();S.last=b;S.step='done';S.picks=[];sheet(v);vcal(v);navs('venue');toast('Booked! Ref '+b.ref)};return}
+const free=freeOn(v,d),occs=[...new Set(v.cats.flatMap(k=>CATS.find(c=>c.k===k).sub))];
+el.innerHTML=`<h2 style="font-size:20px">Book this venue</h2>
+<div class="fields"><label class="fld">Date<input class="inp" type="date" id="sDate" min="${TODAY}" value="${d}"></label><label class="fld">Guests<input class="inp" type="number" id="sG" min="1" inputmode="numeric" value="${S.guests}"></label><label class="fld w">Occasion<select class="inp" id="sOcc">${occs.map(o=>`<option ${o===S.occ?'selected':''}>${o}</option>`).join('')}</select></label></div>
+${(+S.guests>v.cap||+S.guests<v.min)?`<div class="warn">This venue takes ${v.min>1?v.min+'–':'up to '}${v.cap} guests.</div>`:''}
+<div class="lbl">${isH?'Time blocks (pick one or more)':'Slot'}</div>
+<div class="slots">${SL[v.slot].map(([s,l,t])=>isB(v.id,d,s)?`<span class="slot taken">${isH?l:l+' · '+t}</span>`:`<button class="slot free ${S.picks.includes(s)?'pick':''}" data-bs="${s}">${isH?l:l+' · '+t}</button>`).join('')}</div>
+${free.length?'':`<div class="lbl">Fully booked. Nearest free dates:</div><div class="slots">${nextFree(v,d,4).map(x=>`<button class="slot alt" data-nd="${x}">${fd(x)}</button>`).join('')}</div>`}
+<div class="lbl">${isH?REF[S.ref][0]:TIER[S.tier]+' menu'}</div>
+${p.lines.map(([l,a])=>`<div class="row"><span>${l}</span><span>${pk(a)}</span></div>`).join('')}
+<div class="tot"><span class="sub">All-in total<br>no hidden charges</span><b>${pk(p.total)}</b></div>
+<button class="cta" id="sGo" ${S.picks.length?'':'disabled'}>${S.picks.length?'Reserve':'Pick a free '+(isH?'time block':'slot')}</button>
+<button class="cta ghost" id="sAsk">Ask the venue a question</button><div id="askBox"></div>
+<div class="trust"><div>Date guarantee: double-booked? Money back plus compensation.</div><div>${isH?'Free cancellation up to 24 hours before.':'Token refundable up to 30 days before.'}</div><div>Prices verified with the venue.</div></div>`;
+$('sDate').onchange=e=>{S.date=e.target.value<TODAY?TODAY:e.target.value;S.picks=[];S.vm=new Date(pd(S.date).getFullYear(),pd(S.date).getMonth(),1);vcal(v);sheet(v)};
+$('sG').onchange=e=>{S.guests=Math.max(1,+e.target.value||1);sheet(v)};$('sOcc').onchange=e=>{S.occ=e.target.value;const c=CATS.find(c=>c.sub.includes(S.occ));if(c)S.cat=c.k;sheet(v)};
+el.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{const s=b.dataset.bs;S.picks=isH?(S.picks.includes(s)?S.picks.filter(x=>x!==s):[...S.picks,s]):(S.picks[0]===s?[]:[s]);sheet(v)});
+el.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{S.date=b.dataset.nd;S.picks=[];S.vm=new Date(pd(S.date).getFullYear(),pd(S.date).getMonth(),1);vcal(v);sheet(v)});
+$('sGo').onclick=()=>{S.step='pay';sheet(v);el.scrollIntoView({behavior:'smooth',block:'start'})};
+$('sAsk').onclick=()=>{$('askBox').innerHTML=`<div class="fields"><label class="fld">Name<input class="inp" id="qN" value="${esc(S.cn||'')}"></label><label class="fld">Mobile<input class="inp" id="qP" inputmode="tel" placeholder="03xx xxxxxxx" value="${esc(S.cp||'')}"></label><label class="fld w">Question<textarea class="inp" id="qM" placeholder="Kya stage decor mein phool shamil hain?"></textarea></label></div><div class="err" id="qE"></div><button class="cta" id="qS">Send to venue</button>`;
+$('qS').onclick=()=>{const n=$('qN').value.trim(),ph=$('qP').value.replace(/[\s-]/g,''),m=$('qM').value.trim();if(n.length<2||!/^(03\d{9}|\+923\d{9})$/.test(ph)||m.length<3){$('qE').textContent='Add your name, a mobile like 0300 1234567, and your question.';return}
+S.cn=n;S.cp=$('qP').value;store.inq.push({id:Date.now(),vid:v.id,name:n,phone:ph,msg:m,d:S.date,g:+S.guests,at:Date.now(),done:false});save();$('askBox').innerHTML='<p class="tag n" style="margin-top:10px">Sent. The venue replies on WhatsApp.</p>';toast('Question sent to '+v.name)}}}
+function ticket(b){const x=b.status==='cancelled';return `<div class="ticket ${x?'x':''}"><div style="font-size:13px;opacity:.8">${b.ref} · ${x?'Cancelled':'Confirmed'}</div><h3>${esc(b.vname)}</h3><div>${fdl(b.d)}<br>${esc(b.slotTxt)} · ${b.g} guests · ${esc(b.occ)}</div><div class="cut"></div><div style="display:flex;justify-content:space-between;gap:10px"><span>${b.full?'Paid in full':'Token paid'}<br><b>${pk(b.pay)}</b></span><span style="text-align:right">${b.full?'Total':'Pay at venue'}<br><b>${pk(b.full?b.total:b.total-b.pay)}</b></span></div><div style="font-size:12.5px;opacity:.8;margin-top:10px">${esc(b.name)} · ${esc(b.phone)} · ${esc(b.method)}</div></div>`}
+/* saved */
+function renderSaved(){const vs=store.fav.map(VV).filter(Boolean);if(!vs.length){$('savedBody').innerHTML='<div class="empty">Nothing saved yet. Tap the heart on any venue.</div>';return}
+const rows=[['Type',v=>v.type],['City',v=>v.area+', '+v.city],['Guests',v=>(v.min>1?v.min+'–':'up to ')+v.cap],['Rating',v=>v.rate.toFixed(1)],['Price',v=>v.slot==='meal'?pk(v.ph[1])+' / head (Premium)':pk(v.hr)+' / hour'],[`Free on ${fd(S.date)}`,v=>freeOn(v,S.date).map(z=>z[1]).join(', ')||'Booked']];
+$('savedBody').innerHTML=`<div class="cards" id="slist">${vs.map(card).join('')}</div>${vs.length>1?`<div class="card" style="margin-top:20px"><h2>Compare</h2><div class="scroll"><table><tr><th></th>${vs.map(v=>`<th>${esc(v.name)}</th>`).join('')}</tr>${rows.map(([l,f])=>`<tr><td>${l}</td>${vs.map(v=>`<td>${esc(f(v))}</td>`).join('')}</tr>`).join('')}</table></div></div>`:''}`;
+$('slist').onclick=e=>{const f=e.target.closest('[data-fav]');if(f){e.stopPropagation();fav(+f.dataset.fav);renderSaved();return}const dt=e.target.closest('[data-date]');if(dt){e.stopPropagation();S.date=dt.dataset.date}const c=e.target.closest('[data-v]');if(c)location.hash='venue-'+c.dataset.v}}
+/* bookings */
+function renderBk(){const bs=[...store.bookings].sort((a,b)=>b.at-a.at);if(!bs.length){$('bkBody').innerHTML='<div class="empty">No bookings yet. <a href="#explore">Find a venue</a>.</div>';return}
+$('bkBody').innerHTML=`<div class="tlist">${bs.map(b=>`<div>${ticket(b)}<div class="chips" style="margin-top:10px"><a class="chip" href="#venue-${b.vid}" style="text-decoration:none">View venue</a>${b.status!=='cancelled'&&b.d>=TODAY?`<button class="chip" data-cx="${b.ref}" style="color:var(--rose)">${S.cancelArm===b.ref?'Tap again to cancel':'Cancel booking'}</button>`:''}</div></div>`).join('')}</div>`;
+$('bkBody').onclick=e=>{const c=e.target.closest('[data-cx]');if(!c)return;const r=c.dataset.cx;if(S.cancelArm!==r){S.cancelArm=r;renderBk();return}const b=store.bookings.find(x=>x.ref===r);b.status='cancelled';b.slots.forEach(s=>delete store.booked[K(b.vid,b.d,s)]);S.cancelArm=null;save();renderBk();navs('bookings');toast('Booking '+r+' cancelled. The slot is free again.')}}
+/* owner */
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
-window.waSend=()=>{const val=$('wi').value.trim();if(!val)return;const c=$('chat'),v=V.find(x=>x.id===S.ov);c.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(val)}</div>`);
- const t=val.toLowerCase(),dm=t.match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/),free=/free|khali|cancel/.test(t),bkd=/book/.test(t);let s=null;
- if(v.slot==='meal')s=/raat|dinner|night|sham/.test(t)?'D':/din|lunch|dopahar|day/.test(t)?'L':null;
- else{const hm=t.match(/(\d{1,2})\s*(baje|bje|am|pm)/);if(hm){const h=+hm[1];s=[9,10].includes(h)?'9':[11,12].includes(h)?'11':[1,2,3,13,14,15].includes(h)?'14':[4,5,16,17].includes(h)?'16':null}}
- let rep;
- if(!dm||!s||(!free&&!bkd))rep=`Samajh nahi aya. Aise likhein: <b>${esc($('wi').placeholder)}</b>`;
- else{const mi=MON.indexOf(dm[2]),d='2027-'+pad(mi+1)+'-'+pad(+dm[1]),k=K(v.id,d,s);if(free)delete booked[k];else booked[k]='WhatsApp';S.om=new Date(2027,mi,1);rep=`✅ ${+dm[1]} ${MF[mi]}, ${SL[v.slot].find(z=>z[0]===s)[1]} ab <b>${free?'free':'booked'}</b> hai. Mehfil app par foran update ho gaya.`;owner();render()}
- c.insertAdjacentHTML('beforeend',`<div class="bub">${rep}</div>`);c.scrollTop=c.scrollHeight;$('wi').value=''};
-window.view=(w,vid)=>{const c=w==='c';$('C').hidden=!c;$('O').hidden=c;$('heroC').hidden=!c;$('heroO').hidden=c;$('tabC').classList.toggle('on',c);$('tabO').classList.toggle('on',!c);if(vid&&OWN.includes(vid))S.ov=vid;if(!c){owner();$('mbar').classList.remove('show')}else render();scrollTo(0,0)};
-$('date').value='2027-03-15';$('guests').value=400;cats();occ();render();owner();
+function renderOwner(){if(!VV(S.ov))S.ov=VS()[0].id;const v=VV(S.ov),sl=SL[v.slot],y=S.om.getFullYear(),m=S.om.getMonth(),n=new Date(y,m+1,0).getDate();
+$('ownSel').innerHTML=VS().map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.name)} · ${esc(x.city)}</option>`).join('');
+let bk=0,fr=0,h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dow">${x}</div>`).join('')+'<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7);
+for(let i=1;i<=n;i++){const d=y+'-'+pad(m+1)+'-'+pad(i);h+=`<div class="day ${d<TODAY?'past':''}"><b>${i}</b>${sl.map(([s,l])=>{const t=store.booked[K(v.id,d,s)];if(d>=TODAY)t?bk++:fr++;return `<i class="${t&&String(t).startsWith('App')?'a':t?'t':'f'}" data-d="${d}" data-s="${s}" role="button">${v.slot==='meal'?l:(+s>12?s-12:s)+(+s>=12?'p':'a')}</i>`}).join('')}</div>`}
+$('ocal').innerHTML=h;$('calT').textContent=S.om.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const ab=store.bookings.filter(b=>b.vid===v.id).sort((a,b)=>a.d<b.d?-1:1),live=ab.filter(b=>b.status!=='cancelled'),iq=store.inq.filter(q=>q.vid===v.id).sort((a,b)=>b.at-a.at);
+$('stats').innerHTML=[[bk,'slots booked ahead (this month)'],[fr,'slots still free'],[live.length,'bookings from Mehfil'],[pk(live.reduce((a,b)=>a+b.pay,0)),'collected through Mehfil'],[iq.filter(q=>!q.done).length,'open inquiries']].map(([a,b])=>`<div class="stat"><b>${a}</b><span class="sub">${b}</span></div>`).join('');
+const wa=(ph,t)=>`https://wa.me/${ph.replace(/^0/,'92').replace(/^\+/,'')}?text=${encodeURIComponent(t)}`;
+$('obk').innerHTML=ab.length?ab.map(b=>`<div class="item"><div><b>${b.ref}</b> <span class="tag ${b.status==='cancelled'?'x':''}">${b.status==='cancelled'?'Cancelled':'Confirmed'}</span><br>${fd(b.d)} · ${esc(b.slotTxt)}<br><span class="sub">${esc(b.name)} · ${esc(b.occ)}, ${b.g} guests · <a href="${wa(b.phone,'Assalam o Alaikum '+b.name+', '+v.name+' se. Aap ki booking '+b.ref+' confirm hai.')}">${esc(b.phone)}</a></span></div><div class="r">${pk(b.pay)}<br><span class="sub">${esc(b.method)}</span></div></div>`).join(''):`<p class="sub">No Mehfil bookings yet. Open <a href="#venue-${v.id}">this venue</a> as a customer and book a slot.</p>`;
+$('oinq').innerHTML=iq.length?iq.map(q=>`<div class="item"><div><b>${esc(q.name)}</b> ${q.done?'<span class="tag">Replied</span>':'<span class="tag n">New</span>'}<br>${esc(q.msg)}<br><span class="sub">For ${fd(q.d)}, ${q.g} guests · ${esc(q.phone)}</span></div><div class="r"><a class="chip" style="text-decoration:none;display:inline-block" href="${wa(q.phone,'Assalam o Alaikum '+q.name+', '+v.name+' se. Aap ke sawal ka jawab: ')}" data-rep="${q.id}">Reply on WhatsApp</a></div></div>`).join(''):'<p class="sub">No questions yet. Customers can ask from the venue page.</p>';
+$('oinq').onclick=e=>{const r=e.target.closest('[data-rep]');if(r){const q=store.inq.find(x=>x.id===+r.dataset.rep);q.done=true;save();setTimeout(renderOwner,300)}};
+const isH=v.slot==='hour';$('pform').innerHTML=`<div class="fields">${isH?`<label class="fld w">Rate per hour (Rs)<input class="inp" type="number" id="pHr" value="${v.hr}"></label>`:TIER.map((t,i)=>`<label class="fld">${t} menu / head<input class="inp" type="number" id="pT${i}" value="${v.ph[i]}"></label>`).join('')+`<label class="fld">Venue rent (Rs)<input class="inp" type="number" id="pRent" value="${v.rent}"></label>`}<label class="fld">Min guests<input class="inp" type="number" id="pMin" value="${v.min}"></label><label class="fld">Max guests<input class="inp" type="number" id="pCap" value="${v.cap}"></label></div><button class="cta">Save prices</button>`;
+$('pform').onsubmit=e=>{e.preventDefault();const num=id=>Math.max(0,Math.round(+$(id).value||0));if(isH)v.hr=num('pHr')||v.hr;else{v.ph=[0,1,2].map(i=>num('pT'+i)||v.ph[i]);v.rent=num('pRent')}v.min=Math.max(1,num('pMin'));v.cap=Math.max(v.min,num('pCap'));save();renderOwner();toast('Prices saved. Customers see them now.')};
+$('wi').placeholder=isH?`${pd(addD(TODAY,3)).getDate()} ${MF[pd(addD(TODAY,3)).getMonth()]} 2 baje booked`:`${pd(DEF).getDate()} ${MF[pd(DEF).getMonth()]} raat booked`;
+if($('chat').dataset.v!==String(v.id)){$('chat').dataset.v=v.id;$('chat').innerHTML=`<div class="bub">Assalam o Alaikum! <b>${esc(v.name)}</b> ki booking update ke liye bas likhein, maslan:<br><b>${esc($('wi').placeholder)}</b><br>ya <b>${isH?'kal 11 baje free':'kal din free'}</b>.</div>`}}
+$('ownSel').onchange=e=>{S.ov=+e.target.value;renderOwner()};
+$('omPrev').onclick=()=>{S.om=new Date(S.om.getFullYear(),S.om.getMonth()-1,1);renderOwner()};$('omNext').onclick=()=>{S.om=new Date(S.om.getFullYear(),S.om.getMonth()+1,1);renderOwner()};
+$('ocal').onclick=e=>{const i=e.target.closest('i[data-d]');if(!i||i.dataset.d<TODAY)return;const k=K(S.ov,i.dataset.d,i.dataset.s);const t=store.booked[k];if(t&&String(t).startsWith('App')){toast('This slot has a Mehfil booking. Cancel it from the customer side.');return}if(t)delete store.booked[k];else store.booked[k]='Walk-in';save();renderOwner()};
+$('waf').onsubmit=e=>{e.preventDefault();const val=$('wi').value.trim();if(!val)return;const c=$('chat'),v=VV(S.ov);c.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(val)}</div>`);
+const t=val.toLowerCase(),free=/free|khali|cancel/.test(t),bkd=/book/.test(t);let d=null,s=null;
+const dm=t.match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/);
+if(dm){const mi=MON.indexOf(dm[2]);let yy=new Date().getFullYear();let c1=yy+'-'+pad(mi+1)+'-'+pad(+dm[1]);if(c1<TODAY)c1=(yy+1)+'-'+pad(mi+1)+'-'+pad(+dm[1]);d=c1}else if(/\bkal\b|tomorrow/.test(t))d=addD(TODAY,1);else if(/\baaj\b|today/.test(t))d=TODAY;else if(/parso/.test(t))d=addD(TODAY,2);
+if(v.slot==='meal')s=/raat|dinner|night|sham/.test(t)?'D':/\bdin\b|lunch|dopahar|day/.test(t)?'L':null;
+else{const hm=t.match(/(\d{1,2})\s*(baje|bje|am|pm)/);if(hm){const h=+hm[1];s=[9,10].includes(h)?'9':[11,12].includes(h)?'11':[1,2,3,13,14,15].includes(h)?'14':[4,5,16,17].includes(h)?'16':null}}
+let rep;if(!d||!s||(!free&&!bkd))rep=`Samajh nahi aya. Aise likhein: <b>${esc($('wi').placeholder)}</b>`;
+else{const k=K(v.id,d,s),cur=store.booked[k];if(cur&&String(cur).startsWith('App')&&free)rep='Is slot par Mehfil ki booking hai, isay customer side se cancel karein.';else{if(free)delete store.booked[k];else store.booked[k]='WhatsApp';save();S.om=new Date(pd(d).getFullYear(),pd(d).getMonth(),1);rep=`✅ ${fdl(d)}, ${SL[v.slot].find(z=>z[0]===s)[1]} ab <b>${free?'free':'booked'}</b> hai. Mehfil par foran update ho gaya.`}}
+c.insertAdjacentHTML('beforeend',`<div class="bub">${rep}</div>`);c.scrollTop=c.scrollHeight;$('wi').value='';renderOwner()};
+$('reset').onclick=e=>{if(e.target.dataset.arm!=='1'){e.target.dataset.arm='1';e.target.textContent='Tap again to erase bookings, inquiries and listed venues';return}store=fresh();save();e.target.dataset.arm='';e.target.textContent='Reset demo data on this device';S.ov=1;$('chat').dataset.v='';renderOwner();navs('owner');toast('Demo data reset')};
+/* list venue */
+function renderListForm(){const f=$('lform');f.innerHTML=`<h2>Venue details</h2><div class="form" style="margin-top:12px">
+<label class="fld">Venue name<input class="inp" id="lN" required placeholder="Al-Noor Marquee"></label>
+<label class="fld">Type<select class="inp" id="lT">${Object.keys(TYPES).map(t=>`<option>${t}</option>`).join('')}</select></label>
+<label class="fld">City<input class="inp" id="lC" list="lCities" value="Gujranwala"><datalist id="lCities">${['Gujranwala','Sialkot','Gujrat','Lahore','Faisalabad','Islamabad','Rawalpindi','Karachi'].map(c=>`<option>${c}</option>`).join('')}</datalist></label>
+<label class="fld">Area / road<input class="inp" id="lA" placeholder="GT Road"></label>
+<label class="fld">Min guests<input class="inp" type="number" id="lMin" value="100"></label><label class="fld">Max guests<input class="inp" type="number" id="lCap" value="500"></label></div>
+<div class="lbl">Good for</div><div class="checks">${CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.k==='shaadi'?'checked':''}>${c.n}</label>`).join('')}</div>
+<div class="lbl">How is it booked?</div><div class="checks"><label><input type="radio" name="lS" value="meal" checked>Lunch / dinner slots</label><label><input type="radio" name="lS" value="hour">2-hour blocks</label></div>
+<div class="form" id="lP" style="margin-top:12px"></div>
+<label class="fld w" style="margin-top:12px">Facilities (comma separated)<input class="inp" id="lF" value="Air-conditioned, Parking, Bridal room"></label>
+<label class="fld w" style="margin-top:12px">Short description<textarea class="inp" id="lD" placeholder="What makes this venue special?"></textarea></label>
+<div class="lbl">Cover picture style</div><div class="styles" id="lSt">${Object.keys(ART).map(k=>`<button type="button" data-st="${k}" class="${k===S.style?'on':''}" aria-label="${k}">${art({id:900+Object.keys(ART).indexOf(k),art:k},'s')}</button>`).join('')}</div>
+<div class="err" id="lE"></div><button class="cta">Publish venue</button><p class="sub" style="margin-top:8px">Saved on this device in the demo. With a live server it goes to every customer.</p>`;
+const prices=()=>{const h=f.querySelector('input[name=lS]:checked').value==='hour';$('lP').innerHTML=h?'<label class="fld">Rate per hour (Rs)<input class="inp" type="number" id="lHr" value="3000"></label>':TIER.map((t,i)=>`<label class="fld">${t} menu / head (Rs)<input class="inp" type="number" id="lT${i}" value="${[1500,2000,2700][i]}"></label>`).join('')+'<label class="fld">Venue rent (Rs)<input class="inp" type="number" id="lR" value="40000"></label>'};prices();
+f.querySelectorAll('input[name=lS]').forEach(r=>r.onchange=prices);
+$('lT').onchange=()=>{S.style=TYPES[$('lT').value];f.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st===S.style));const h=['Meeting room','Boardroom','Seminar hall'].includes($('lT').value);f.querySelector(`input[name=lS][value=${h?'hour':'meal'}]`).checked=true;prices()};
+$('lSt').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;S.style=b.dataset.st;f.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b))};
+f.onsubmit=e=>{e.preventDefault();const name=$('lN').value.trim(),cats=[...f.querySelectorAll('.checks input[type=checkbox]:checked')].map(x=>x.value),slot=f.querySelector('input[name=lS]:checked').value,city=$('lC').value.trim()||'Gujranwala';
+if(name.length<3){$('lE').textContent='Please enter the venue name.';return}if(!cats.length){$('lE').textContent='Pick at least one occasion.';return}
+const num=id=>Math.max(0,Math.round(+$(id).value||0));const min=Math.max(1,num('lMin')),cap=Math.max(min,num('lCap'));
+const v={id:store.next++,own:true,name,city:city.charAt(0).toUpperCase()+city.slice(1),area:$('lA').value.trim()||'Main road',type:$('lT').value,cap,min,cats,slot,feat:$('lF').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),art:S.style,about:$('lD').value.trim(),rate:0,rv:0};
+if(slot==='hour')v.hr=num('lHr')||2500;else{v.ph=[0,1,2].map(i=>num('lT'+i)||1500);v.rent=num('lR')}
+store.venues.push(v);save();S.ov=v.id;S.om=new Date(new Date().getFullYear(),new Date().getMonth(),1);toast(name+' is live on Mehfil');location.hash='owner'}}
+/* router */
+const VIEWS=['vExplore','vVenue','vSaved','vBookings','vOwner','vList'];
+function route(){const h=(location.hash||'#explore').slice(1);let view='vExplore',key='explore';
+if(/^venue-\d+$/.test(h)&&VV(h.slice(6))){view='vVenue';key='venue'}else if(h==='saved'){view='vSaved';key='saved'}else if(h==='bookings'){view='vBookings';key='bookings'}else if(h==='owner'){view='vOwner';key='owner'}else if(h==='list-venue'){view='vList';key='list-venue'}
+VIEWS.forEach(x=>$(x).hidden=x!==view);if(key!=='venue')$('mbar').classList.remove('show');navs(key);
+if(key==='explore'){fillSearch();renderList()}else if(key==='venue')openVenue(VV(h.slice(6)));else if(key==='saved')renderSaved();else if(key==='bookings')renderBk();else if(key==='owner')renderOwner();else renderListForm();
+scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+try{if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
 </body>

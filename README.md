@@ -1,7 +1,11 @@
 # Mehfil (demo)
 
-Clickable demo of a venue booking app for Pakistan: wedding halls, marquees, party venues, meeting rooms and conference halls, plus a venue owner portal with a slot calendar and WhatsApp-style availability updates.
+A working demo of a venue booking app for Pakistan: wedding halls, marquees, party venues, meeting rooms and conference halls.
 
-All venues, prices and bookings in this demo are sample data.
+- Customers: search by occasion, city, date and guests; filter and sort; open a venue page with packages and an availability calendar; book with name and mobile; see and cancel bookings; save and compare venues.
+- Venue owners: slot calendar, bookings with customer contact, inquiries with WhatsApp reply, price editing, WhatsApp-style availability updates, and a form to list a new venue.
+- Installable on a phone (Add to Home Screen) and works offline.
 
-Live demo: https://xohaibkhalid-tech.github.io/mehfil-demo/
+Sample venues, prices and ratings. Bookings and listed venues are saved on the device (no server yet).
+
+Live: https://xohaibkhalid-tech.github.io/mehfil-demo/
